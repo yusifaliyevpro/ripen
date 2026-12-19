@@ -25,13 +25,12 @@
     "remark-gfm": "4.0.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "4.3.5",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/mdx": "2.0.14",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "babel-plugin-react-compiler": "1.0.0",
-    "postcss-load-config": "6.0.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2"
   }

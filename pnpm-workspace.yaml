@@ -15,6 +15,3 @@ allowBuilds:
 permissions:
   tsdown:
     skills: true
-skills:
-  dirs:
-    - .agents/skills
