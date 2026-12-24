@@ -31,6 +31,10 @@ pub fn detect_package_manager_below(cwd: &Path, root: &Path) -> PackageManager {
 pub fn detect_installation(program: &Path, cargo_home: Option<&Path>) -> Installation {
     let text = program.to_string_lossy().replace('\\', "/").to_lowercase();
     let is_in = |directories: &[&str]| directories.iter().any(|directory| text.contains(directory));
+    // The npm package is called `ripencli`, and what pnpm downloads from GitHub `ripen`.
+    if is_in(&["/.pnpm-tools/ripen/", "/links/@/ripen/"]) {
+        return Installation::PnpmRelease;
+    }
     if is_in(&["/node_modules/"]) {
         // The last one is in every store of pnpm, wherever that is.
         let manager = if is_in(&["/pnpm/", "/.pnpm/", "/.pnpm-store/", "/links/@/"]) {
@@ -44,12 +48,22 @@ pub fn detect_installation(program: &Path, cargo_home: Option<&Path>) -> Install
         };
         return Installation::PackageManager(manager);
     }
+    if is_crate_of_pnpm(&text) {
+        return Installation::PnpmCrate;
+    }
     let directory = program.parent().unwrap_or(program);
     if is_in(&["/.cargo/bin/"]) || cargo_home.is_some_and(|home| directory == home.join("bin")) {
         let binstall = directory.join(format!("cargo-binstall{}", env::consts::EXE_SUFFIX));
         return Installation::Cargo { has_binstall: binstall.is_file() };
     }
     Installation::Download
+}
+
+/// pnpm builds crates into folders such as `global/v11/crate-ripencli/bin`.
+fn is_crate_of_pnpm(path: &str) -> bool {
+    let Some((_, rest)) = path.rsplit_once("/global/v") else { return false };
+    let parts: Vec<&str> = rest.split('/').collect();
+    matches!(parts[..], [version, _, "bin", _] if version.parse::<u32>().is_ok())
 }
 
 pub fn has_package_json(cwd: &Path) -> bool {

@@ -48,6 +48,16 @@ read them first. They download ripen for your system from the same place, compar
 `~/.local/bin`, or `%LOCALAPPDATA%\Programs\ripen` on Windows. Set `RIPEN_INSTALL` to choose another folder, and
 `RIPEN_VERSION` for another version.
 
+With pnpm 12.28 or newer:
+
+```bash
+pnpm add -g ripen@gh-release:yusifaliyevpro/ripen   # downloads the finished program
+pnpm add -g crate:ripencli                          # builds it on your computer
+```
+
+Building takes a minute or two, and pnpm downloads its own Rust for it, about 1 GB. Use the first one unless you want to
+build ripen yourself.
+
 With [Rust](https://rustup.rs), you can also use Cargo:
 
 ```bash

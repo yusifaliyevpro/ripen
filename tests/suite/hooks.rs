@@ -108,6 +108,8 @@ fn suggests_the_way_that_ripen_was_installed() {
     let cargo = |has_binstall| Installation::Cargo { has_binstall };
     assert_eq!(command(cargo(false), false), "cargo install ripencli@2.0.0");
     assert_eq!(command(cargo(true), false), "cargo binstall ripencli@2.0.0");
+    assert_eq!(command(Installation::PnpmRelease, false), "pnpm add -g ripen@gh-release:yusifaliyevpro/ripen@2.0.0");
+    assert_eq!(command(Installation::PnpmCrate, true), "sfw pnpm add -g crate:ripencli@2.0.0");
     let script = command(Installation::Download, false);
     let releases = "https://github.com/yusifaliyevpro/ripen/releases/latest/download";
     if cfg!(windows) {

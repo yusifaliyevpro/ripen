@@ -19,6 +19,8 @@ impl Installation {
             Self::Cargo { has_binstall } => {
                 format!("cargo {} {PACKAGE}@{version}", if has_binstall { "binstall" } else { "install" })
             }
+            Self::PnpmRelease => format!("pnpm add -g ripen@gh-release:yusifaliyevpro/ripen@{version}"),
+            Self::PnpmCrate => format!("pnpm add -g crate:{PACKAGE}@{version}"),
             // The scripts replace ripen where it is.
             Self::Download if cfg!(windows) => {
                 return format!("powershell -c \"irm {RELEASES}/install.ps1 | iex\"");

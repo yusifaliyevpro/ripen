@@ -68,6 +68,16 @@ curl -fsSL https://github.com/yusifaliyevpro/ripen/releases/latest/download/inst
 irm https://github.com/yusifaliyevpro/ripen/releases/latest/download/install.ps1 | iex
 ```
 
+Or with pnpm 12.28 or newer:
+
+```bash
+pnpm add -g ripen@gh-release:yusifaliyevpro/ripen   # downloads the finished program
+pnpm add -g crate:ripencli                          # builds it on your computer
+```
+
+Building takes a minute or two, and pnpm downloads its own Rust for it, about 1 GB. Use the first one unless you want to
+build ripen yourself.
+
 Or with Rust:
 
 ```bash
