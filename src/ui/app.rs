@@ -5,7 +5,7 @@ use crate::build_commands::build_update_commands;
 use crate::fetcher::Progress;
 use crate::hooks::{use_packages, use_self_update, use_terminal_output};
 use crate::services::{SERVICES, Scan};
-use crate::types::{PackageManager, ProjectInfo, RipenConfig, Screen};
+use crate::types::{Installation, ProjectInfo, RipenConfig, Screen};
 
 const OUTPUT_LINES: usize = 3;
 
@@ -20,16 +20,10 @@ pub enum Outcome {
 }
 
 #[component]
-pub fn App(
-    project: ProjectInfo,
-    global: bool,
-    show_all: bool,
-    version: String,
-    install_manager: PackageManager,
-) -> Element {
+pub fn App(project: ProjectInfo, global: bool, show_all: bool, version: String, installation: Installation) -> Element {
     let app = use_app();
     let services = use_context(&SERVICES);
-    let self_update = use_self_update(&version, install_manager);
+    let self_update = use_self_update(&version, installation);
 
     let (screen, set_screen) = use_state(|| if self_update.has_update { Screen::SelfUpdate } else { Screen::Loading });
     let (config, set_config) = use_state(|| services.load_config());
@@ -99,7 +93,7 @@ pub fn App(
     );
 
     let updater = services.clone();
-    let update_command = if config.sfw_firewall { format!("sfw {}", self_update.command) } else { self_update.command };
+    let update_command = self_update.command(config.sfw_firewall);
     let update_self = move || {
         updater.copy_to_clipboard(&update_command);
         app.exit_with(Outcome::Copied);

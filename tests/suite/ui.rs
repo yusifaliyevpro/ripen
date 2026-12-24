@@ -8,8 +8,8 @@ use ripen::fetcher::Progress;
 use ripen::services::{SERVICES, Scan, Services, Task};
 use ripen::types::DependencyType::{DevDependencies, Global};
 use ripen::types::{
-    ChangelogEntry, ChangelogFile, ChangelogResult, FetchResult, Frequency, OutdatedPackage, PackageManager,
-    ProjectInfo, RegistryVersion, RipenConfig,
+    ChangelogEntry, ChangelogFile, ChangelogResult, FetchResult, Frequency, Installation, OutdatedPackage,
+    PackageManager, ProjectInfo, RegistryVersion, RipenConfig,
 };
 use ripen::ui::{App, ChangelogPanel, Outcome, PackageList, Settings, TerminalOutputBox, VersionPicker};
 
@@ -167,7 +167,7 @@ fn app(fake: &Shared<Fake>) -> TestInstance {
             global={false}
             showAll={false}
             version="1.0.0"
-            installManager={PackageManager::Npm}
+            installation={Installation::from(PackageManager::Npm)}
         />
     };
     with_services(fake, app)

@@ -1,8 +1,8 @@
 use ink_tui::prelude::*;
 use ink_tui::testing::{TestInstance, render, settle};
 use ripen::hooks::{use_packages, use_self_update, use_terminal_output};
-use ripen::types::OutdatedPackage;
-use ripen::types::PackageManager::{self, Bun, Npm, Pnpm, Yarn};
+use ripen::types::PackageManager::{Bun, Npm, Pnpm, Yarn};
+use ripen::types::{Installation, OutdatedPackage};
 
 use crate::support::package;
 use crate::ui::{Fake, with_services};
@@ -71,14 +71,14 @@ fn choosing_a_version_selects_the_package() {
 // ── use_self_update ──────────────────────────────────────────────────
 
 #[component]
-fn SelfUpdateProbe(manager: PackageManager) -> Element {
-    let update = use_self_update("1.0.0", manager);
-    jsx! { <Text>{format!("{} {:?} {}", update.has_update, update.latest_version, update.command)}</Text> }
+fn SelfUpdateProbe(installation: Installation) -> Element {
+    let update = use_self_update("1.0.0", installation);
+    jsx! { <Text>{format!("{} {:?} {}", update.has_update, update.latest_version, update.command(false))}</Text> }
 }
 
-fn self_update(cached: Option<&str>, manager: PackageManager) -> String {
+fn self_update(cached: Option<&str>, installation: impl Into<Installation>) -> String {
     let fake = Fake { cached_version: cached.map(str::to_owned), ..Fake::default() };
-    with_services(&fake.into(), jsx! { <SelfUpdateProbe manager={manager} /> }).last_frame()
+    with_services(&fake.into(), jsx! { <SelfUpdateProbe installation={installation.into()} /> }).last_frame()
 }
 
 #[test]
@@ -103,10 +103,30 @@ fn builds_the_update_command_of_each_manager() {
 }
 
 #[test]
+fn suggests_the_way_that_ripen_was_installed() {
+    let command = |installation: Installation, sfw| installation.update_command("2.0.0", sfw);
+    let cargo = |has_binstall| Installation::Cargo { has_binstall };
+    assert_eq!(command(cargo(false), false), "cargo install ripencli@2.0.0");
+    assert_eq!(command(cargo(true), false), "cargo binstall ripencli@2.0.0");
+    let script = command(Installation::Download, false);
+    let releases = "https://github.com/yusifaliyevpro/ripen/releases/latest/download";
+    if cfg!(windows) {
+        // Works in the command prompt, too.
+        assert_eq!(script, format!("powershell -c \"irm {releases}/install.ps1 | iex\""));
+    } else {
+        assert_eq!(script, format!("curl -fsSL {releases}/install.sh | sh"));
+    }
+    // SFW only knows package managers.
+    assert_eq!(command(Pnpm.into(), true), "sfw pnpm add -g ripencli@2.0.0");
+    assert_eq!(command(cargo(false), true), "sfw cargo install ripencli@2.0.0");
+    assert_eq!(command(Installation::Download, true), script);
+}
+
+#[test]
 fn remembers_the_newest_version_for_the_next_run() {
     for (latest, saved) in [(Some("3.0.0"), vec!["3.0.0"]), (None, vec![])] {
         let fake = Shared::new(Fake { latest_version: latest.map(str::to_owned), ..Fake::default() });
-        let _app = with_services(&fake, jsx! { <SelfUpdateProbe manager={Npm} /> });
+        let _app = with_services(&fake, jsx! { <SelfUpdateProbe installation={Installation::from(Npm)} /> });
         settle();
         assert_eq!(fake.saved_versions.all(), saved);
     }

@@ -27,6 +27,24 @@ impl PackageManager {
     }
 }
 
+/// How ripen itself got here.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Installation {
+    PackageManager(PackageManager),
+    Cargo {
+        /// `cargo binstall` downloads ripen instead of building it.
+        has_binstall: bool,
+    },
+    /// With the install script, or by hand.
+    Download,
+}
+
+impl From<PackageManager> for Installation {
+    fn from(manager: PackageManager) -> Self {
+        Self::PackageManager(manager)
+    }
+}
+
 impl fmt::Display for PackageManager {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(self.name())

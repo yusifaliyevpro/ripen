@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::{env, fs};
 
-use crate::types::{PackageJson, PackageManager, ProjectInfo};
+use crate::types::{Installation, PackageJson, PackageManager, ProjectInfo};
 
 /// Which file tells which package manager is used. The first match wins.
 const LOCKFILES: [(&str, PackageManager); 6] = [
@@ -27,19 +27,29 @@ pub fn detect_package_manager_below(cwd: &Path, root: &Path) -> PackageManager {
         .unwrap_or(PackageManager::Npm)
 }
 
-/// Which package manager installed ripen, judging by where it is.
-pub fn detect_global_install_manager() -> PackageManager {
-    let path = env::current_exe().unwrap_or_default().to_string_lossy().replace('\\', "/").to_lowercase();
-    let is_in = |directories: &[&str]| directories.iter().any(|directory| path.contains(directory));
-    if is_in(&["/pnpm/", "/pnpm-global/"]) {
-        PackageManager::Pnpm
-    } else if is_in(&["/yarn/"]) {
-        PackageManager::Yarn
-    } else if is_in(&["/.bun/", "/bun/"]) {
-        PackageManager::Bun
-    } else {
-        PackageManager::Npm
+/// How ripen was installed, judging by where it is. `cargo_home` is only needed if it isn't `.cargo`.
+pub fn detect_installation(program: &Path, cargo_home: Option<&Path>) -> Installation {
+    let text = program.to_string_lossy().replace('\\', "/").to_lowercase();
+    let is_in = |directories: &[&str]| directories.iter().any(|directory| text.contains(directory));
+    if is_in(&["/node_modules/"]) {
+        // The last one is in every store of pnpm, wherever that is.
+        let manager = if is_in(&["/pnpm/", "/.pnpm/", "/.pnpm-store/", "/links/@/"]) {
+            PackageManager::Pnpm
+        } else if is_in(&["/yarn/"]) {
+            PackageManager::Yarn
+        } else if is_in(&["/.bun/", "/bun/"]) {
+            PackageManager::Bun
+        } else {
+            PackageManager::Npm
+        };
+        return Installation::PackageManager(manager);
     }
+    let directory = program.parent().unwrap_or(program);
+    if is_in(&["/.cargo/bin/"]) || cargo_home.is_some_and(|home| directory == home.join("bin")) {
+        let binstall = directory.join(format!("cargo-binstall{}", env::consts::EXE_SUFFIX));
+        return Installation::Cargo { has_binstall: binstall.is_file() };
+    }
+    Installation::Download
 }
 
 pub fn has_package_json(cwd: &Path) -> bool {
