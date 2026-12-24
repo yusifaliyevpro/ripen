@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type * as Registry from "../src/registry";
 
 // Avoid spawning the real `gh` CLI for githubToken(); pretend no token exists.
 vi.mock("../src/lib/run", () => ({
@@ -9,8 +10,13 @@ vi.mock("../src/lib/run", () => ({
   })),
 }));
 
-const { fetchChangelog, fetchLatestVersion, fetchPublishedAt, fetchRepoUrl, fetchVersions, isNewerVersion } =
-  await import("../src/registry");
+let fetchChangelog: typeof Registry.fetchChangelog;
+let fetchLatestVersion: typeof Registry.fetchLatestVersion;
+let fetchPublishedAt: typeof Registry.fetchPublishedAt;
+let fetchRepoUrl: typeof Registry.fetchRepoUrl;
+let fetchUploadDate: typeof Registry.fetchUploadDate;
+let fetchVersions: typeof Registry.fetchVersions;
+let isNewerVersion: typeof Registry.isNewerVersion;
 
 const originalFetch = globalThis.fetch;
 
@@ -26,8 +32,19 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status });
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   globalThis.fetch = originalFetch;
+  // Packages are requested once per run, so every test needs a run of its own.
+  vi.resetModules();
+  ({
+    fetchChangelog,
+    fetchLatestVersion,
+    fetchPublishedAt,
+    fetchRepoUrl,
+    fetchUploadDate,
+    fetchVersions,
+    isNewerVersion,
+  } = await import("../src/registry"));
 });
 
 afterEach(() => {
@@ -388,6 +405,72 @@ describe("schema validation of registry responses", () => {
   it("fetchLatestVersion returns null when `version` is not a string", async () => {
     mockFetch(() => json({ version: 42 }));
     expect(await fetchLatestVersion("pkg")).toBeNull();
+  });
+});
+
+/** How many requests went to URLs with this ending. */
+const countRequests = (part: string) =>
+  vi.mocked(globalThis.fetch).mock.calls.filter(([url]) => urlOf(url).endsWith(part)).length;
+
+describe("requests within one run", () => {
+  const packument = { "dist-tags": { latest: "1.0.0" }, versions: { "1.0.0": {} }, time: { "1.0.0": "date" } };
+  const manifest = { version: "1.0.0", repository: "https://github.com/owner/repo" };
+
+  it("asks for the manifest once for the changelog and the repo link", async () => {
+    mockFetch((url) => json(url.includes("registry.npmjs.org") ? manifest : []));
+    await Promise.all([fetchChangelog("pkg", "", "1.0.0"), fetchRepoUrl("pkg")]);
+    expect(await fetchRepoUrl("pkg")).toBe("https://github.com/owner/repo");
+    expect(countRequests("/pkg/latest")).toBe(1);
+    await fetchRepoUrl("other");
+    expect(countRequests("/other/latest")).toBe(1);
+  });
+
+  it("asks for the versions once when the picker is opened again", async () => {
+    mockFetch(() => json(packument));
+    const versions = await fetchVersions("pkg");
+    expect(await fetchVersions("pkg", "1.0.0")).toEqual(versions);
+    expect(await fetchPublishedAt("pkg", "1.0.0")).toBe("date");
+    expect(countRequests("/pkg")).toBe(1);
+  });
+
+  it("tries again after a failure", async () => {
+    mockFetch(() => json({}, 500));
+    expect(await fetchVersions("pkg")).toEqual([]);
+    expect(await fetchRepoUrl("pkg")).toBe("");
+    globalThis.fetch = vi.fn<typeof fetch>(() => Promise.reject(new Error("offline")));
+    expect(await fetchVersions("pkg")).toEqual([]);
+    expect(await fetchRepoUrl("pkg")).toBe("");
+    mockFetch((url) => json(url.endsWith("/latest") ? manifest : packument));
+    expect(await fetchVersions("pkg")).toHaveLength(1);
+    expect(await fetchRepoUrl("pkg")).toBe("https://github.com/owner/repo");
+  });
+});
+
+const upload = (tmp: unknown) => ({ version: "19.0.0", _npmOperationalInternal: { host: "s3://x", tmp } });
+const askUploadDate = () => fetchUploadDate("@scope/pkg", "19.0.0", new AbortController().signal);
+
+describe("fetchUploadDate", () => {
+  it("reads the time of the upload from the entry of the version", async () => {
+    mockFetch(() => json(upload("tmp/react_19.0.0_1733418125283_0.5123")));
+    expect(await askUploadDate()).toBe("2024-12-05T17:02:05.283Z");
+    expect(urlOf(vi.mocked(globalThis.fetch).mock.calls[0][0])).toBe(
+      "https://registry.npmjs.org/%40scope%2Fpkg/19.0.0",
+    );
+  });
+
+  it.each([{ version: "19.0.0" }, upload(1), upload("something else"), upload("tmp/react_19.0.0_12_0.5")])(
+    "returns null for %j",
+    async (body) => {
+      mockFetch(() => json(body));
+      expect(await askUploadDate()).toBeNull();
+    },
+  );
+
+  it("returns null when the request fails", async () => {
+    mockFetch(() => json({}, 404));
+    expect(await askUploadDate()).toBeNull();
+    globalThis.fetch = vi.fn<typeof fetch>(() => Promise.reject(new Error("aborted")));
+    expect(await askUploadDate()).toBeNull();
   });
 });
 

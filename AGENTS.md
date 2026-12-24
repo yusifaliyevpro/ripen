@@ -75,13 +75,24 @@ cli.tsx  →  detector.ts  →  fetcher.ts  →  app.tsx  →  build-commands.ts
 
 1. **`src/cli.tsx`** — Parses argv (`-g`, `--help`, `--version`), calls `getProjectInfo`, renders `<App>`.
 2. **`src/detector.ts`** — Detects `pnpm`, `npm`, `bun`, or `yarn` by checking for `bun.lock` / `pnpm-lock.yaml` / `pnpm-workspace.yaml` / `package-lock.json` / `yarn.lock`. Reads project name from `package.json`.
-3. **`src/fetcher.ts`** — Reads `package.json` and checks each dependency against the npm registry directly (local mode), or queries package managers for global mode. Handles normalising formats into `OutdatedPackage[]`.
+3. **`src/fetcher.ts`** — Reads `package.json` and checks each dependency against the npm registry directly (local mode), or queries package managers for global mode. Handles normalising formats into `OutdatedPackage[]`. See [How the scan works](#how-the-scan-works).
 4. **`src/build-commands.ts`** — `buildUpdateCommands` groups selected packages by type (`dependencies`, `devDependencies`, `global`) and returns one `pnpm/npm/bun/yarn add` command **string** per group. It does **not** spawn anything — the commands are copied to the clipboard on confirm (see UI flow below). Actual subprocesses (registry/global queries, `gh auth token`) are spawned via `src/lib/run.ts`, a thin `nano-spawn` wrapper.
-5. **`src/registry.ts`** — Fetches version lists from the npm registry and GitHub Releases API for changelogs. Pre-release versions are filtered out unless they carry a dist-tag.
-6. **`src/config.ts`** — Persists settings (`config.json`), update-frequency tracking (`frequency.json`), and the self-update cache (`update-check.json`) under `~/.config/ripen/`. The self-update cache holds the latest ripen version seen on npm; a fire-and-forget check refreshes it each run so startup never blocks on the network.
-7. **`src/lib/versions.ts`** — Semver parsing, version comparison, range prefix parsing (`^`, `~`, etc.).
-8. **`src/lib/utils.ts`** — Cross-platform browser opener, spawned without a shell and only for http(s) URLs (Windows: `rundll32`, macOS: `open`, Linux: `xdg-open`).
-9. **`src/types.ts`** — All shared TypeScript types: `PackageManager`, `ProjectInfo`, `OutdatedPackage`, `RipenConfig`, `Screen`, `RegistryVersion`.
+5. **`src/registry.ts`** — Fetches version lists from the npm registry and GitHub Releases API for changelogs. Pre-release versions are filtered out unless they carry a dist-tag. Version lists and `/latest` manifests are requested once per package and run (`oncePerPackage`).
+6. **`src/config.ts`** — Persists settings (`config.json`), update-frequency tracking (`frequency.json`), the self-update cache (`update-check.json`), and what npm answered about each package (`registry.json`) under `~/.config/ripen/`. The self-update cache holds the latest ripen version seen on npm; a fire-and-forget check refreshes it each run so startup never blocks on the network.
+7. **`src/lib/packument.ts`** — Reads npm package documents while they arrive (`PackumentReader`) and picks the version and publish date for a dependency (`findVersion`).
+8. **`src/lib/versions.ts`** — Semver parsing, version comparison, range prefix parsing (`^`, `~`, etc.).
+9. **`src/lib/utils.ts`** — Cross-platform browser opener, spawned without a shell and only for http(s) URLs (Windows: `rundll32`, macOS: `open`, Linux: `xdg-open`).
+10. **`src/types.ts`** — All shared TypeScript types: `PackageManager`, `ProjectInfo`, `OutdatedPackage`, `RipenConfig`, `Screen`, `RegistryVersion`.
+
+### How the scan works
+
+A package's document on npm can be 40 MB of JSON, and ripen needs three short strings of it.
+
+- **Remembered answers.** `registry.json` maps `name`, `name@<channel>` or `name@<major>` to `{ etag, version, published_at }`. The ETag is sent along, and the answer is only used when npm replies 304. `published_at` is `null` when nobody needed the date (then the document is requested in full once somebody does) and `""` when npm has none.
+- **Documents are read while they arrive** and never kept. `dist-tags` comes first, so reading stops there when the installed version is up to date.
+- **A race for the date.** `time` is at the end of the document. After 1 MB, ripen also asks for `/<pkg>/<version>`, whose undocumented `_npmOperationalInternal.tmp` has the upload time (less than a second off), and uses whatever arrives first.
+
+Don't send the abbreviated-metadata `Accept` header: that format has no `time`, and `/<pkg>/latest` answers it with 406.
 
 ### UI / screen state machine
 

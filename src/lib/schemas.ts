@@ -17,21 +17,10 @@ export const NpmVersionManifestSchema = v.object({
   repository: v.optional(NpmRepositorySchema),
 });
 
-/**
- * Full npm registry document for a package (`GET /:package`).
- * `dist-tags`, `versions` and `time` are registry-generated and always present
- * on the full (non-abbreviated) packument, so they are required. Only the
- * author-declared top-level `repository` may be missing.
- *
- * Only the *keys* of `versions` are ever read (the version list), never the
- * per-version manifest bodies — so the values are left unvalidated rather than
- * deep-checking thousands of entries on every fetch.
- */
-export const NpmPackumentSchema = v.object({
-  "dist-tags": v.record(v.string(), v.string()),
-  versions: v.record(v.string(), v.unknown()),
-  time: v.record(v.string(), v.string()),
-  repository: v.optional(NpmRepositorySchema),
+/** The part of a single version's manifest that tells when it was uploaded. Undocumented, so it may be missing. */
+export const NpmUploadSchema = v.object({
+  /** `tmp` is e.g. `tmp/react_19.0.0_1733418125283_0.5123`, with the time in milliseconds. */
+  _npmOperationalInternal: v.object({ tmp: v.string() }),
 });
 
 /**
@@ -49,6 +38,17 @@ export const GitHubReleaseSchema = v.object({
 });
 
 export const GitHubReleasesSchema = v.array(GitHubReleaseSchema);
+
+/** ripen's own `registry.json`: what npm answered about each package, and the ETag to ask whether it still holds. */
+export const RegistryAnswersSchema = v.record(
+  v.string(),
+  v.object({
+    etag: v.string(),
+    version: v.string(),
+    /** `null` when nobody needed the date, `""` when npm has none. */
+    published_at: v.nullable(v.string()),
+  }),
+);
 
 /** `npm ls -g --json` / `pnpm ls -g --json` output (subset). */
 export const GlobalListOutputSchema = v.object({
@@ -83,7 +83,7 @@ export const YarnOutdatedLineSchema = v.object({
 
 export type NpmRepository = v.InferOutput<typeof NpmRepositorySchema>;
 export type NpmVersionManifest = v.InferOutput<typeof NpmVersionManifestSchema>;
-export type NpmPackument = v.InferOutput<typeof NpmPackumentSchema>;
+export type RegistryAnswer = v.InferOutput<typeof RegistryAnswersSchema>[string];
 export type GitHubRelease = v.InferOutput<typeof GitHubReleaseSchema>;
 export type GlobalListOutput = v.InferOutput<typeof GlobalListOutputSchema>;
 export type YarnListLine = v.InferOutput<typeof YarnListLineSchema>;

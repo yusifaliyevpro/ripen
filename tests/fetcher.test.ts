@@ -18,6 +18,9 @@ vi.mock("../src/lib/run", () => ({
 const isManagerInstalled = vi.fn<(m: string) => boolean>(() => true);
 vi.mock("../src/detector", () => ({ isManagerInstalled: (m: string) => isManagerInstalled(m) }));
 
+// The answers of real scans must neither be used nor changed here.
+vi.mock("../src/config", () => ({ loadAnswers: () => new Map(), saveAnswers: () => undefined }));
+
 const { getOutdatedPackages, getAllGlobalOutdated } = await import("../src/fetcher");
 const { run } = await import("../src/lib/run");
 const runMock = vi.mocked(run);
