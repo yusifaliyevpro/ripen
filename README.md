@@ -7,13 +7,21 @@
 
 [![npm version](https://img.shields.io/npm/v/ripencli?color=3fb950&label=npm)](https://www.npmjs.com/package/ripencli)
 [![npm downloads](https://img.shields.io/npm/dm/ripencli?color=3fb950)](https://www.npmjs.com/package/ripencli)
-[![unpacked size](https://img.shields.io/npm/unpacked-size/ripencli?color=3fb950)](https://www.npmjs.com/package/ripencli)
 [![node](https://img.shields.io/node/v/ripencli?color=3fb950)](https://www.npmjs.com/package/ripencli)
 [![Socket Badge](https://badge.socket.dev/npm/package/ripencli/1.4.0)](https://socket.dev/npm/package/ripencli)
 [![CI](https://github.com/yusifaliyevpro/ripen/actions/workflows/ci.yml/badge.svg)](https://github.com/yusifaliyevpro/ripen/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/ripencli?color=3fb950)](https://github.com/yusifaliyevpro/ripen/blob/main/LICENSE)
 
 ![ripen banner](https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/docs/public/og.svg)
+
+## Now in Rust
+
+Version 2 is the same ripen, rewritten in Rust: same screens, keys, options and settings. It shows up twice as fast, and four
+times as fast without Node.js.
+
+<p>
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/assets/compare.svg" alt="ripen 2 compared with ripen 1.6.0">
+</p>
 
 ## Features
 
@@ -40,6 +48,16 @@ pnpm add -g ripencli@latest
 yarn global add ripencli@latest
 # or
 bun add -g ripencli@latest
+```
+
+npm downloads only the program for your system: Windows, macOS or Linux, on x64 or arm64. No install scripts run. On other
+systems, use `ripencli@1`.
+
+Without Node.js, it starts even faster. Download it from the
+[releases](https://github.com/yusifaliyevpro/ripen/releases), or build it with Rust:
+
+```bash
+cargo install --git https://github.com/yusifaliyevpro/ripen ripen
 ```
 
 ## Usage
@@ -100,26 +118,12 @@ Press `s` to open the settings screen. Settings are persisted at `~/.config/ripe
 
 When using `ripen -g`, all available package managers (npm, pnpm, yarn) (except bun) are checked in parallel so you see every global package in one place. Bun is not included in global checking because it doesn't provide a JSON output for its outdated command.
 
-## The Rust version
+## Rewritten by AI
 
-ripen also exists as a native program, in [`rust/`](https://github.com/yusifaliyevpro/ripen/tree/main/rust). It is the same
-app: same screens, keys, options and settings, and the same tests. It starts at once and doesn't need Node.js.
-
-<p>
-  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/rust/assets/compare.svg" alt="ripen in Rust starts several times faster and needs an eighth of the memory">
-</p>
-
-```bash
-cargo install --git https://github.com/yusifaliyevpro/ripen ripen
-```
-
-Both versions share `~/.config/ripen`, so you can switch at any time. The one on npm stays the main version, and it is
-smaller to download: 217 KB instead of 901 KB, compressed.
-
-The user interface runs on [`ink-tui-rs`](https://github.com/yusifaliyevpro/ink-tui-rs), a port of
-[Ink](https://github.com/vadimdemedes/ink) that was made for this. Most of the Rust version was rewritten from TypeScript by
-Claude Opus 5.6, in its High and Extra High modes, and directed by me. Its tests compare 45 screens with those of the
-TypeScript version, down to the colors.
+Most of version 2 was rewritten from TypeScript by Claude Opus 5.6, in its High and Extra High modes, and directed by me. Its
+tests include ripen's own test suite, and 45 screens that were recorded from version 1.6.0 and have to look the same, down to
+the colors. The user interface runs on [`ink-tui-rs`](https://github.com/yusifaliyevpro/ink-tui-rs), a port of
+[Ink](https://github.com/vadimdemedes/ink) that was made for this.
 
 ## License
 

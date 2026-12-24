@@ -1,90 +1,113 @@
-name: Release NPM package
+name: Release
 
+# Publishes to npm when the version in Cargo.toml has no tag yet, after everything in CI passed.
+# npm trusts this file by its name (Settings > Trusted Publisher of the package), so there is no token to keep.
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
+  version:
+    name: Check the version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      publish: ${{ steps.check.outputs.publish }}
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check whether this version is new
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # Users only get prereleases if they ask for ripencli@next.
+          case "$version" in *-*) echo "tag=next" ;; *) echo "tag=latest" ;; esac >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --silent 2>/dev/null; then
+            echo "v$version is published already."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  ci:
+    name: CI
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    name: Publish v${{ needs.version.outputs.version }}
+    needs: [version, ci]
     runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Check the version
-        id: check
-        run: |
-          CURRENT_VERSION=$(jq -r .version package.json)
-          echo "Current version: $CURRENT_VERSION"
-          LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
-          echo "Latest tag: $LATEST_TAG"
-
-          LATEST_VERSION=${LATEST_TAG#v}
-
-          if [ "$LATEST_VERSION" != "$CURRENT_VERSION" ];
-          then
-            echo "Version changed"
-            echo "version_changed=true" >> $GITHUB_OUTPUT
-            echo "new_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
-          else
-            echo "Version not changed"
-            echo "version_changed=false" >> $GITHUB_OUTPUT
-          fi
+      - name: Checkout
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        if: steps.check.outputs.version_changed == 'true'
         uses: pnpm/action-setup@v6
         with:
           version: 12.x
 
       - name: Setup Node.js
-        if: steps.check.outputs.version_changed == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
 
-      - name: Install dependencies
-        if: steps.check.outputs.version_changed == 'true'
-        run: pnpm install --frozen-lockfile
+      - name: Download the programs
+        uses: actions/download-artifact@v8
+        with:
+          path: programs
 
-      - name: Run checks
-        if: steps.check.outputs.version_changed == 'true'
-        run: pnpm check
+      - name: Build the npm packages
+        run: node npm/build.mjs programs
 
-      - name: Build
-        if: steps.check.outputs.version_changed == 'true'
-        run: pnpm build
-
-      - name: Publish
-        if: steps.check.outputs.version_changed == 'true'
-        run: pnpm publish
-
-      - name: Tag release
-        if: steps.check.outputs.version_changed == 'true'
+      - name: Publish to npm
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git tag -a "v${{ steps.check.outputs.new_version }}" -m "v${{ steps.check.outputs.new_version }}"
-          git push origin "v${{ steps.check.outputs.new_version }}"
+          # What is there already is skipped, so that a failed run can be repeated.
+          publish() { curl -sf -o /dev/null "https://registry.npmjs.org/ripencli/$2" || pnpm publish "$1" --tag "$3" --no-git-checks; }
+          for folder in dist/npm/*-*; do publish "$folder" "$VERSION-$(basename "$folder")" program; done
+          publish dist/npm/ripencli "$VERSION" "$TAG"
 
-      - name: Create GitHub Release
-        if: steps.check.outputs.version_changed == 'true'
+      - name: Pack the programs for the GitHub release
+        run: |
+          mkdir archives
+          for folder in programs/*; do
+            system=$(basename "$folder")
+            chmod +x "$folder"/ripen*
+            case "$system" in
+              win32-*) zip -j "archives/ripen-$system.zip" "$folder/ripen.exe" ;;
+              *) tar czf "archives/ripen-$system.tar.gz" -C "$folder" ripen ;;
+            esac
+          done
+          cd archives && sha256sum * > SHA256SUMS
+
+      - name: Create the tag and the GitHub release
+        run: |
+          gh release create "v$VERSION" archives/* --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes \
+            $([ "$TAG" = latest ] && echo --latest || echo --prerelease)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "v${{ steps.check.outputs.new_version }}" \
-            --title "v${{ steps.check.outputs.new_version }}" \
-            --generate-notes \
-            --latest
 
       - name: Revalidate docs changelog
-        if: steps.check.outputs.version_changed == 'true'
         run: |
           curl -fsSL -X POST "https://ripencli.vercel.app/api/revalidate-changelog" \
             -H "x-webhook-secret: ${{ secrets.CHANGELOG_REVALIDATE_SECRET }}"
