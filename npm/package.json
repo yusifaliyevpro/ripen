@@ -1,0 +1,53 @@
+{
+  "name": "ripencli",
+  "description": "Interactive dependency updater for npm, pnpm, yarn, and bun",
+  "keywords": [
+    "bun",
+    "cli",
+    "dependencies",
+    "interactive",
+    "npm",
+    "outdated",
+    "package-manager",
+    "pnpm",
+    "tui",
+    "update",
+    "updater",
+    "upgrade",
+    "yarn"
+  ],
+  "homepage": "https://ripencli.vercel.app",
+  "bugs": {
+    "url": "https://github.com/yusifaliyevpro/ripen/issues"
+  },
+  "license": "LGPL-2.1-or-later",
+  "author": "Yusif Aliyev (https://yusifaliyevpro.com)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yusifaliyevpro/ripen.git"
+  },
+  "funding": [
+    {
+      "type": "patreon",
+      "url": "https://patreon.com/yusifaliyevpro"
+    },
+    {
+      "type": "kofe.al",
+      "url": "https://kofe.al/@yusifaliyevpro"
+    }
+  ],
+  "bin": {
+    "ripen": "bin/ripen.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

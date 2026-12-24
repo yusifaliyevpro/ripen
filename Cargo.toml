@@ -1,0 +1,51 @@
+[package]
+name = "ripen"
+description = "Interactive dependency updater for npm, pnpm, yarn, and bun"
+version = "2.0.0-rc.0"
+edition = "2024"
+rust-version = "1.89"
+license = "LGPL-2.1-or-later"
+repository = "https://github.com/yusifaliyevpro/ripen"
+homepage = "https://ripencli.vercel.app"
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+indexmap = { version = "2", features = ["serde"] }
+ink-tui-rs = "0.1.1"
+memchr = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+# The system's TLS keeps the program small. Linux doesn't have one that is always there.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+ureq = { version = "3", default-features = false, features = ["gzip", "native-tls"] }
+
+[target.'cfg(not(any(windows, target_os = "macos")))'.dependencies]
+ureq = { version = "3", default-features = false, features = ["gzip", "rustls"] }
+
+# As small as possible, except for what runs on every key press and for every downloaded byte.
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+# Saves a third of the size. `ink-tui-rs` still puts the terminal back in order after a panic.
+panic = "abort"
+
+[profile.release.package.ink-tui-rs]
+opt-level = "s"
+
+[profile.release.package.yoga-layout-rs]
+opt-level = "s"
+
+[profile.release.package.miniz_oxide]
+opt-level = 3
+
+[profile.release.package.memchr]
+opt-level = "s"
+
+[profile.dev]
+debug = "line-tables-only"

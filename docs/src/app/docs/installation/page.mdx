@@ -9,7 +9,8 @@ export const metadata = {
 
 ## Requirements
 
-- **Node.js** 18 or later
+- **Windows, macOS or Linux**, on x64 or arm64
+- **Node.js** 18 or later, if you install it from npm
 - One of: **npm**, **pnpm**, **yarn**, or **bun**
 
 ## Install Globally
@@ -23,6 +24,19 @@ Install ripen as a global CLI tool with your preferred package manager:
   bun="bun add -g ripencli"
 />
 
+From version 2 on, ripen is a native program. The package on npm brings only the one for your system, and no install scripts
+run. On other systems, install the last version that runs everywhere with `ripencli@1`.
+
+## Install Without Node.js
+
+ripen starts a little faster without Node.js. Download the program for your system from the
+[releases on GitHub](https://github.com/yusifaliyevpro/ripen/releases) and put it into a folder of your `PATH`, or build it
+yourself with [Rust](https://rustup.rs):
+
+```bash
+cargo install --git https://github.com/yusifaliyevpro/ripen ripen
+```
+
 ## Verify Installation
 
 After installing, verify that ripen is available:
@@ -31,7 +45,7 @@ After installing, verify that ripen is available:
 ripen --version
 ```
 
-This should print the current version number (e.g., `0.2.8`).
+This should print the current version number (e.g., `2.0.0`).
 
 ## Usage
 

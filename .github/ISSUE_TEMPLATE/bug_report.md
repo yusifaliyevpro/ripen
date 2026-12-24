@@ -26,6 +26,6 @@ If applicable, add screenshots to help explain your problem.
 **Environment:**
 
 - **Operating System:** (e.g. Windows 11, macOS Ventura)
-- **Node.js Version:** (e.g. v24.4.1)
-- **ripen CLI Version:** (e.g. 0.1.7)
+- **Terminal:** (e.g. Windows Terminal, iTerm2)
+- **ripen CLI Version:** (e.g. 2.0.0)
 - **Package Manager & Version:** (e.g. pnpm v10.32.1, npm v11.12.0)

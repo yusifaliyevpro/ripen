@@ -4,38 +4,39 @@ Thanks for your interest in contributing!
 
 ## Setup
 
+You need [Rust](https://rustup.rs) 1.89 or newer.
+
 ```bash
 git clone https://github.com/yusifaliyevpro/ripen.git
 cd ripen
-pnpm install
+cargo run
 ```
 
 ## Development
 
 ```bash
-pnpm dev          # Run with tsx (no build step)
-pnpm build        # Bundle to dist/cli.js
-pnpm typecheck    # Type-check without emitting
-pnpm checks       # Run all pre-PR checks
+cargo run -- -g                              # run it, here for global packages
+cargo test                                   # run the tests
+cargo fmt                                    # format the code
+cargo clippy --all-targets -- -D warnings    # find common mistakes
 ```
 
-There is no test suite. Use `pnpm dev` to manually test changes.
-
-## Project structure
-
-Source lives in `src/`. The entry point is `src/cli.tsx`. See [`AGENTS.md`](./AGENTS.md) for a full architecture overview including the data flow, UI component table, and screen state machine.
+See [`AGENTS.md`](./AGENTS.md) for how the code is organized, how the npm packages are built, and how releases work. The
+website is in `docs/` and needs Node.js and pnpm.
 
 ## Submitting a PR
 
 1. Fork the repo and create a branch from `main`.
-2. Run `pnpm checks` before opening a PR — it runs typecheck and any other local validations.
-3. Keep PRs focused. One feature or fix per PR.
-4. Write a clear PR description explaining what changed and why.
+2. For a bug, add a test that fails without your fix.
+3. Run the commands above before opening a PR.
+4. Keep PRs focused. One feature or fix per PR.
+5. Write a clear PR title, because it appears in the release notes, and explain what changed and why.
 
 ## Reporting bugs
 
-Open an issue at [github.com/yusifaliyevpro/ripen/issues](https://github.com/yusifaliyevpro/ripen/issues). Include your Node version, package manager and version, and steps to reproduce.
+Open an issue at [github.com/yusifaliyevpro/ripen/issues](https://github.com/yusifaliyevpro/ripen/issues). Include your
+operating system, terminal, package manager and version, and steps to reproduce.
 
-## Runtime dependencies
+## Dependencies
 
-`ink`, `react`, and `nano-spawn` live in `devDependencies` and are **bundled into `dist/cli.js`** by tsdown, so the published package has no runtime dependencies to install. Do not add new dependencies without discussion.
+ripen is one small program. Do not add new dependencies without discussion.

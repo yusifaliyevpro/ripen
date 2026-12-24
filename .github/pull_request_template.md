@@ -8,5 +8,5 @@
 
 ## Checklist
 
-- [ ] Ran `pnpm check` locally
+- [ ] `cargo fmt`, `cargo clippy` and `cargo test` pass
 - [ ] No hardcoded secrets or API keys

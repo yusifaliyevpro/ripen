@@ -16,8 +16,7 @@ const features: { icon: IconType; title: string; description: string }[] = [
   {
     icon: VscTerminal,
     title: "Interactive TUI",
-    description:
-      "Navigate, select, and update packages with a beautiful keyboard-driven terminal interface built with Ink.",
+    description: "Navigate, select, and update packages with a beautiful, fast, keyboard-driven terminal interface.",
   },
   {
     icon: VscPackage,

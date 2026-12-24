@@ -1,6 +1,5 @@
 /.claude
+/.cargo
 /dist
-/node_modules
-.turbo
-/rust/target
-/rust/.cargo
+/target
+node_modules
