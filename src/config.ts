@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { parse } from "valibot";
+import { RegistryAnswersSchema, type RegistryAnswer } from "./lib/schemas";
 import type { RipenConfig } from "./types";
 
 export const DEFAULT_CONFIG: RipenConfig = {
@@ -82,6 +84,30 @@ export function saveCachedLatestVersion(version: string): void {
   try {
     mkdirSync(CONFIG_DIR, { recursive: true });
     writeFileSync(UPDATE_CACHE_PATH, JSON.stringify({ latestVersion: version }, null, 2) + "\n", "utf-8");
+  } catch {
+    // Silently fail — non-critical
+  }
+}
+
+// --- Remembered registry answers ---
+
+const ANSWERS_PATH = join(CONFIG_DIR, "registry.json");
+const MAX_ANSWERS = 2000;
+
+export function loadAnswers(): Map<string, RegistryAnswer> {
+  try {
+    return new Map(Object.entries(parse(RegistryAnswersSchema, JSON.parse(readFileSync(ANSWERS_PATH, "utf-8")))));
+  } catch {
+    return new Map();
+  }
+}
+
+/** Expects the oldest answers first, which are dropped when there are too many. */
+export function saveAnswers(answers: Map<string, RegistryAnswer>): void {
+  try {
+    mkdirSync(CONFIG_DIR, { recursive: true });
+    const newest = Object.fromEntries([...answers].slice(-MAX_ANSWERS));
+    writeFileSync(ANSWERS_PATH, JSON.stringify(newest, null, 2) + "\n", "utf-8");
   } catch {
     // Silently fail — non-critical
   }

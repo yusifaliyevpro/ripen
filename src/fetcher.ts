@@ -1,26 +1,21 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "valibot";
+import { loadAnswers, saveAnswers } from "./config";
 import { isManagerInstalled } from "./detector";
+import { findVersion, type RegistryInfo, type Target } from "./lib/packument";
 import { run } from "./lib/run";
 import {
   GlobalListOutputArraySchema,
   GlobalListOutputSchema,
-  NpmPackumentSchema,
   OutdatedInfoRecordSchema,
   YarnListLineSchema,
   YarnOutdatedLineSchema,
-  type NpmPackument,
   type OutdatedInfo,
+  type RegistryAnswer,
 } from "./lib/schemas";
-import {
-  compareFullVersions,
-  MAJOR_PINNED_PACKAGES,
-  parseBaseVersion,
-  parseVersion,
-  prereleaseChannel,
-} from "./lib/versions";
-import { isNewerVersion } from "./registry";
+import { MAJOR_PINNED_PACKAGES, parseBaseVersion, parseVersion, prereleaseChannel } from "./lib/versions";
+import { fetchUploadDate, isNewerVersion } from "./registry";
 import type { PackageJson, PackageManager, OutdatedPackage, FetchResult } from "./types";
 
 type DepEntry = {
@@ -57,67 +52,68 @@ function readPackageJsonDeps(cwd: string, preParsed?: PackageJson | null): DepEn
   return entries;
 }
 
-type RegistryInfo = { version: string; publishedAt: string } | null;
+/** Whether the publish date of the version found for the target at `index` will be shown. */
+type NeedsDate = (index: number, version: string) => boolean;
 
-/** A package to check; `channel` is its pre-release channel, `pinMajor` restricts to one major (see {@link MAJOR_PINNED_PACKAGES}). */
-type Target = { name: string; channel?: string; pinMajor?: number };
+let rememberedAnswers: Map<string, RegistryAnswer> | undefined;
+let hasNewAnswers = false;
 
-/** Highest stable version whose major equals `major`, or null if none exist. */
-function latestVersionInMajor(data: NpmPackument, major: number): string | null {
-  let best: string | null = null;
-  for (const v of Object.keys(data.versions ?? {})) {
-    if (v.includes("-")) continue; // stable only
-    if (parseVersion(v)[0] !== major) continue;
-    if (best === null || compareFullVersions(v, best) > 0) best = v;
-  }
-  return best;
+/** Targets with different answers need different keys. */
+function answerKey({ name, channel, pinMajor }: Target): string {
+  if (pinMajor !== undefined) return `${name}@${pinMajor}`;
+  return channel ? `${name}@${channel}` : name;
 }
 
-/**
- * Version to compare a dependency against: the `latest` dist-tag, or — for one pinned to a
- * pre-release channel — that channel's own tag, else it's measured against a lower stable and never reports outdated.
- */
-async function fetchRegistryInfoWithRetry(
-  packageName: string,
-  channel?: string,
-  pinMajor?: number,
-): Promise<RegistryInfo> {
+async function fetchRegistryInfo(
+  target: Target,
+  needsDate: (version: string) => boolean,
+  answers: Map<string, RegistryAnswer>,
+): Promise<RegistryInfo | null> {
+  const url = `https://registry.npmjs.org/${encodeURIComponent(target.name)}`;
+  const key = answerKey(target);
+  let known = answers.get(key);
+  if (known?.published_at === null && needsDate(known.version)) known = undefined;
+
   for (let attempt = 0; attempt < 3; attempt++) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15_000);
     // clearTimeout in `finally` so a failed request doesn't leak a 15s timer that keeps the CLI alive.
     try {
-      const res = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}`, {
-        signal: controller.signal,
-      });
-      if (!res.ok) return null;
-      const data = parse(NpmPackumentSchema, await res.json());
-      const distTags = data["dist-tags"] ?? {};
-      const version: string | null =
-        pinMajor !== undefined
-          ? latestVersionInMajor(data, pinMajor)
-          : ((channel ? distTags[channel] : null) ??
-            distTags.latest ??
-            Object.keys(data.versions ?? {}).at(-1) ??
-            null);
-      if (!version) return null;
-      return { version, publishedAt: data.time?.[version] ?? "" };
+      const { signal } = controller;
+      const res = await fetch(url, { signal, headers: known ? { "If-None-Match": known.etag } : {} });
+      if (known && res.status === 304) return { version: known.version, publishedAt: known.published_at };
+      if (!res.ok || !res.body) return null;
+
+      const info = await findVersion(res.body, target, needsDate, (version) =>
+        fetchUploadDate(target.name, version, signal),
+      );
+      const etag = res.headers.get("etag");
+      if (info && etag) {
+        answers.delete(key); // so that it moves to the end, as the newest
+        answers.set(key, { etag, version: info.version, published_at: info.publishedAt });
+        hasNewAnswers = true;
+      }
+      return info;
     } catch {
       if (attempt === 2) return null;
     } finally {
       clearTimeout(timeout);
+      controller.abort(); // whichever request lost the race for the date
     }
   }
   return null;
 }
 
+/** Looks up several packages at once. The results are in the order of the targets. */
 async function fetchAllLatest(
   targets: Target[],
   concurrency: number,
+  needsDate: NeedsDate,
   onLine?: (line: string) => void,
   onProgress?: (completed: number, total: number) => void,
-): Promise<Map<string, RegistryInfo>> {
-  const results = new Map<string, RegistryInfo>();
+): Promise<Array<RegistryInfo | null>> {
+  const answers = (rememberedAnswers ??= loadAnswers());
+  const results: Array<RegistryInfo | null> = targets.map(() => null);
   let index = 0;
   let completed = 0;
 
@@ -129,13 +125,15 @@ async function fetchAllLatest(
       const target = targets[i];
       // Per-package line to the output box; overall count via onProgress (header).
       onLine?.(`Checking ${target.name}...`);
-      results.set(target.name, await fetchRegistryInfoWithRetry(target.name, target.channel, target.pinMajor));
+      results[i] = await fetchRegistryInfo(target, (version) => needsDate(i, version), answers);
       completed++;
       onProgress?.(completed, targets.length);
     }
   }
 
   await Promise.all(Array.from({ length: Math.min(concurrency, targets.length) }, () => worker()));
+  if (hasNewAnswers) saveAnswers(answers);
+  hasNewAnswers = false;
   return results;
 }
 
@@ -165,6 +163,7 @@ export async function getOutdatedPackages(
     return { ok: true, packages: [] };
   }
 
+  const isShown = (dep: DepEntry, latest: string) => showAll || isNewerVersion(dep.current, latest);
   const latestVersions = await fetchAllLatest(
     deps.map((d) => ({
       name: d.name,
@@ -172,22 +171,22 @@ export async function getOutdatedPackages(
       pinMajor: MAJOR_PINNED_PACKAGES.has(d.name) ? parseVersion(d.current)[0] : undefined,
     })),
     8,
+    (index, latest) => isShown(deps[index], latest),
     onLine,
     onProgress,
   );
 
   // If ALL fetches failed, it's likely a network issue
-  const allFailed = [...latestVersions.values()].every((v) => v === null);
-  if (allFailed && deps.length > 0) {
+  if (latestVersions.every((info) => info === null)) {
     return { ok: false, error: "Could not reach the npm registry. Check your internet connection." };
   }
 
   const packages: OutdatedPackage[] = [];
-  for (const dep of deps) {
-    const info = latestVersions.get(dep.name);
+  for (const [i, dep] of deps.entries()) {
+    const info = latestVersions[i];
     if (!info) continue;
     const { version: latest, publishedAt } = info;
-    if (!showAll && !isNewerVersion(dep.current, latest)) continue;
+    if (!isShown(dep, latest)) continue;
 
     packages.push({
       name: dep.name,
@@ -212,10 +211,11 @@ async function hydratePublishDates(packages: OutdatedPackage[]): Promise<void> {
   const info = await fetchAllLatest(
     packages.map((p) => ({ name: p.name, channel: prereleaseChannel(p.current) })),
     8,
+    () => true,
   );
-  for (const pkg of packages) {
-    const r = info.get(pkg.name);
-    if (r?.publishedAt) pkg.latestPublishedAt = r.publishedAt;
+  for (const [i, pkg] of packages.entries()) {
+    const publishedAt = info[i]?.publishedAt;
+    if (publishedAt) pkg.latestPublishedAt = publishedAt;
   }
 }
 
@@ -283,12 +283,13 @@ async function getGlobalAllPackages(
   const registryInfo = await fetchAllLatest(
     installed.map((p) => ({ name: p.name, channel: prereleaseChannel(p.current) })),
     8,
+    () => true,
     onLine,
   );
 
   const packages: OutdatedPackage[] = [];
-  for (const dep of installed) {
-    const info = registryInfo.get(dep.name);
+  for (const [i, dep] of installed.entries()) {
+    const info = registryInfo[i];
     if (!info) continue;
     packages.push({
       name: dep.name,

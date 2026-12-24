@@ -1,7 +1,8 @@
 import * as v from "valibot";
 import { githubSlug, parseChangelogFile } from "./lib/changelog-file";
+import { readPackument } from "./lib/packument";
 import { run } from "./lib/run";
-import { GitHubReleasesSchema, NpmPackumentSchema, NpmVersionManifestSchema, type NpmRepository } from "./lib/schemas";
+import { GitHubReleasesSchema, NpmUploadSchema, NpmVersionManifestSchema, type NpmRepository } from "./lib/schemas";
 import {
   compareFullVersions,
   compareVersions,
@@ -33,58 +34,75 @@ export function prewarmGitHubToken(): void {
   void githubToken();
 }
 
+/** Remembers what `load` returns per package for the rest of the run. Failures are forgotten, so the next call tries again. */
+function oncePerPackage<T>(
+  load: (packageName: string) => Promise<T | null>,
+): (packageName: string) => Promise<T | null> {
+  const loading = new Map<string, Promise<T | null>>();
+  return (packageName) => {
+    const known = loading.get(packageName);
+    if (known) return known;
+    const result = load(packageName)
+      .catch(() => null)
+      .then((value) => {
+        if (value === null) loading.delete(packageName);
+        return value;
+      });
+    loading.set(packageName, result);
+    return result;
+  };
+}
+
+const fetchPackument = oncePerPackage(async (packageName) => {
+  const res = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}`);
+  return res.ok && res.body ? readPackument(res.body) : null;
+});
+
+const fetchLatestManifest = oncePerPackage(async (packageName) => {
+  const res = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}/latest`);
+  return res.ok ? v.parse(NpmVersionManifestSchema, await res.json()) : null;
+});
+
 /**
  * List versions for the picker. Pre-releases are hidden unless tagged or in `currentVersion`'s channel.
  * Major-pinned packages (see {@link MAJOR_PINNED_PACKAGES}) list every version of the current major but only the latest of others.
  */
 export async function fetchVersions(packageName: string, currentVersion = ""): Promise<RegistryVersion[]> {
-  try {
-    const res = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}`);
-    if (!res.ok) return [];
-    const data = v.parse(NpmPackumentSchema, await res.json());
+  const packument = await fetchPackument(packageName);
+  if (!packument) return [];
 
-    const times: Record<string, string> = data.time ?? {};
-    const distTags: Record<string, string> = data["dist-tags"] ?? {};
+  const tagByVersion = new Map([...packument.distTags].map(([tag, ver]) => [ver, tag]));
+  const channel = prereleaseChannel(currentVersion);
 
-    const tagByVersion: Record<string, string> = {};
-    for (const [tag, ver] of Object.entries(distTags)) {
-      tagByVersion[ver] = tag;
-    }
+  const versions: RegistryVersion[] = packument.versions
+    .filter((ver) => {
+      if (!ver.includes("-")) return true;
+      if (tagByVersion.has(ver)) return true;
+      return channel !== "" && prereleaseChannel(ver) === channel;
+    })
+    .map((ver) => ({
+      version: ver,
+      // Keep the full ISO timestamp — truncating to YYYY-MM-DD makes every
+      // version published on the same day report the same age in the picker.
+      date: packument.time.get(ver) ?? "",
+      tag: tagByVersion.get(ver),
+    }))
+    .toSorted((a, b) => compareFullVersions(b.version, a.version));
 
-    const channel = prereleaseChannel(currentVersion);
-
-    const versions: RegistryVersion[] = Object.keys(data.versions ?? {})
-      .filter((ver) => {
-        if (!ver.includes("-")) return true;
-        if (tagByVersion[ver]) return true;
-        return channel !== "" && prereleaseChannel(ver) === channel;
-      })
-      .map((ver) => ({
-        version: ver,
-        // Keep the full ISO timestamp — truncating to YYYY-MM-DD makes every
-        // version published on the same day report the same age in the picker.
-        date: times[ver] ?? "",
-        tag: tagByVersion[ver],
-      }))
-      .toSorted((a, b) => compareFullVersions(b.version, a.version));
-
-    if (MAJOR_PINNED_PACKAGES.has(packageName) && currentVersion) {
-      const currentMajor = parseVersion(currentVersion)[0];
-      const seenOtherMajors = new Set<number>();
-      // versions is sorted newest-first, so the first row of each other major is its latest.
-      return versions.filter((ver) => {
-        const major = parseVersion(ver.version)[0];
-        if (major === currentMajor) return true;
-        if (seenOtherMajors.has(major)) return false;
-        seenOtherMajors.add(major);
-        return true;
-      });
-    }
-
-    return versions;
-  } catch {
-    return [];
+  if (MAJOR_PINNED_PACKAGES.has(packageName) && currentVersion) {
+    const currentMajor = parseVersion(currentVersion)[0];
+    const seenOtherMajors = new Set<number>();
+    // versions is sorted newest-first, so the first row of each other major is its latest.
+    return versions.filter((ver) => {
+      const major = parseVersion(ver.version)[0];
+      if (major === currentMajor) return true;
+      if (seenOtherMajors.has(major)) return false;
+      seenOtherMajors.add(major);
+      return true;
+    });
   }
+
+  return versions;
 }
 
 export async function fetchChangelog(
@@ -94,9 +112,8 @@ export async function fetchChangelog(
   onProgress?: (step: ChangelogProgress) => void,
 ): Promise<ChangelogResult> {
   try {
-    const res = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}/latest`);
-    if (!res.ok) return { entries: [] };
-    const data = v.parse(NpmVersionManifestSchema, await res.json());
+    const data = await fetchLatestManifest(packageName);
+    if (!data) return { entries: [] };
 
     const repo = extractGitHubRepo(data);
     if (!repo) return { entries: [] };
@@ -241,27 +258,32 @@ export async function fetchLatestVersion(packageName: string, timeoutMs = 3000):
   }
 }
 
-export async function fetchRepoUrl(packageName: string): Promise<string> {
+/** When a version was uploaded, which is less than a second before its official publish date. Null when npm doesn't say. */
+export async function fetchUploadDate(
+  packageName: string,
+  version: string,
+  signal: AbortSignal,
+): Promise<string | null> {
   try {
-    const res = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}/latest`);
-    if (!res.ok) return "";
-    const data = v.parse(NpmVersionManifestSchema, await res.json());
-    const repo = extractGitHubRepo(data);
-    return repo ? `https://github.com/${repo}` : "";
+    const url = `https://registry.npmjs.org/${encodeURIComponent(packageName)}/${encodeURIComponent(version)}`;
+    const res = await fetch(url, { signal });
+    if (!res.ok) return null;
+    const { _npmOperationalInternal: upload } = v.parse(NpmUploadSchema, await res.json());
+    const time = upload.tmp.match(/_(\d{13})_[^_]*$/)?.[1];
+    return time ? new Date(Number(time)).toISOString() : null;
   } catch {
-    return "";
+    return null;
   }
 }
 
+export async function fetchRepoUrl(packageName: string): Promise<string> {
+  const data = await fetchLatestManifest(packageName);
+  const repo = data && extractGitHubRepo(data);
+  return repo ? `https://github.com/${repo}` : "";
+}
+
 export async function fetchPublishedAt(packageName: string, version: string): Promise<string> {
-  try {
-    const res = await fetch(`https://registry.npmjs.org/${encodeURIComponent(packageName)}`);
-    if (!res.ok) return "";
-    const data = v.parse(NpmPackumentSchema, await res.json());
-    return data.time?.[version] ?? "";
-  } catch {
-    return "";
-  }
+  return (await fetchPackument(packageName))?.time.get(version) ?? "";
 }
 
 /** Extract "owner/repo" from npm package data (string or object repository field). */

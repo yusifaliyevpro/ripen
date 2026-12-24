@@ -22,9 +22,11 @@ vi.mock("node:fs", () => ({
 const {
   DEFAULT_CONFIG,
   incrementFrequency,
+  loadAnswers,
   loadCachedLatestVersion,
   loadConfig,
   loadFrequency,
+  saveAnswers,
   saveCachedLatestVersion,
   saveConfig,
 } = await import("../src/config");
@@ -98,5 +100,45 @@ describe("self-update cache", () => {
     const [path] = [...files.keys()];
     files.set(path, JSON.stringify({ latestVersion: 123 }));
     expect(loadCachedLatestVersion()).toBeNull();
+  });
+});
+
+const answer = (n: number) => ({ etag: `W/"${n}"`, version: `1.0.${n}`, published_at: n % 2 ? "" : null });
+
+describe("remembered registry answers", () => {
+  it("round-trips, in a file in ripen's folder", () => {
+    expect(loadAnswers()).toEqual(new Map());
+    const answers = new Map([
+      ["@types/node@24", answer(1)],
+      ["react", answer(2)],
+    ]);
+    saveAnswers(answers);
+    const [[path, text]] = files;
+    expect(path.replaceAll("\\", "/")).toMatch(/\/\.config\/ripen\/registry\.json$/);
+    expect(JSON.parse(text)).toEqual({
+      "@types/node@24": { etag: 'W/"1"', version: "1.0.1", published_at: "" },
+      react: { etag: 'W/"2"', version: "1.0.2", published_at: null },
+    });
+    expect(loadAnswers()).toEqual(answers);
+  });
+
+  it("keeps the newest 2000", () => {
+    saveAnswers(new Map(Array.from({ length: 2500 }, (_, n) => [`pkg-${n}`, answer(n)])));
+    const names = [...loadAnswers().keys()];
+    expect(names).toHaveLength(2000);
+    expect([names[0], names.at(-1)]).toEqual(["pkg-500", "pkg-2499"]);
+  });
+
+  it.each([
+    "{ broken",
+    "",
+    "null",
+    "[1]",
+    '{"react":"19.0.0"}',
+    '{"react":{"etag":1,"version":"1.0.0","published_at":null}}',
+  ])("treats %j as empty", (text) => {
+    saveAnswers(new Map());
+    files.set([...files.keys()][0], text);
+    expect(loadAnswers()).toEqual(new Map());
   });
 });

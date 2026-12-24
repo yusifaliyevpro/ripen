@@ -95,7 +95,6 @@ export type ChangelogProgress = "changelog-file";
 export type {
   NpmRepository,
   NpmVersionManifest,
-  NpmPackument,
   GitHubRelease,
   GlobalListOutput,
   YarnListLine,

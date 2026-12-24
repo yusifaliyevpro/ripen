@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { readPackument } from "../src/lib/packument";
 import { run } from "../src/lib/run";
 import {
   GitHubReleasesSchema,
   GlobalListOutputArraySchema,
   GlobalListOutputSchema,
-  NpmPackumentSchema,
   NpmVersionManifestSchema,
   OutdatedInfoRecordSchema,
 } from "../src/lib/schemas";
@@ -52,29 +52,30 @@ async function retryUntil<T>(fn: () => Promise<T>, isGood: (value: T) => boolean
 }
 
 describe.concurrent("npm registry responses match their schemas (live)", () => {
-  it(
-    "full packument (GET /:package) validates against NpmPackumentSchema",
-    async (ctx) => {
-      const json = await fetchJsonOrSkip(ctx, "https://registry.npmjs.org/react");
-      expect(json).toEqual(expect.schemaMatching(NpmPackumentSchema));
-    },
-    NETWORK_TIMEOUT,
-  );
+  for (const name of ["react", "@types/node"]) {
+    it(
+      `the full packument of ${name} reads the same as with JSON.parse`,
+      async (ctx) => {
+        const json = await fetchJsonOrSkip(ctx, `https://registry.npmjs.org/${encodeURIComponent(name)}`);
+        const packument = await readPackument(new Blob([JSON.stringify(json)]).stream());
+        expect(json).toMatchObject({
+          "dist-tags": Object.fromEntries(packument.distTags),
+          time: Object.fromEntries(packument.time),
+        });
+        expect(json).toHaveProperty(
+          "versions",
+          Object.fromEntries(packument.versions.map((v) => [v, expect.anything()])),
+        );
+      },
+      NETWORK_TIMEOUT,
+    );
+  }
 
   it(
     "version manifest (GET /:package/latest) validates against NpmVersionManifestSchema",
     async (ctx) => {
       const json = await fetchJsonOrSkip(ctx, "https://registry.npmjs.org/react/latest");
       expect(json).toEqual(expect.schemaMatching(NpmVersionManifestSchema));
-    },
-    NETWORK_TIMEOUT,
-  );
-
-  it(
-    "a scoped package's packument still validates (@types/node)",
-    async (ctx) => {
-      const json = await fetchJsonOrSkip(ctx, "https://registry.npmjs.org/@types%2Fnode");
-      expect(json).toEqual(expect.schemaMatching(NpmPackumentSchema));
     },
     NETWORK_TIMEOUT,
   );
