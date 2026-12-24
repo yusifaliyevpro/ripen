@@ -10,33 +10,33 @@
     "without Node.js": 901.1
   },
   "ripen --version (ms)": {
-    "typescript": 138,
-    "rust": 53.8,
-    "without Node.js": 8.5
+    "typescript": 146.9,
+    "rust": 57.2,
+    "without Node.js": 8.7
   },
   "first screen (ms)": {
-    "typescript": 313,
-    "rust": 126.9,
-    "without Node.js": 64.5
+    "typescript": 251.3,
+    "rust": 110.3,
+    "without Node.js": 63.4
   },
   "list with live data (ms)": {
-    "typescript": 617.9,
-    "rust": 479.3,
-    "without Node.js": 250.2
+    "typescript": 434.8,
+    "rust": 281.3,
+    "without Node.js": 297.1
   },
   "key to screen (ms)": {
-    "typescript": 9.5,
-    "rust": 1.9,
-    "without Node.js": 1.7
+    "typescript": 7.6,
+    "rust": 1.6,
+    "without Node.js": 1.6
   },
   "peak memory (MB)": {
-    "typescript": 112,
-    "rust": 56.6,
+    "typescript": 111.6,
+    "rust": 56.4,
     "without Node.js": 13.9
   },
   "processor time (ms)": {
-    "typescript": 890.6,
-    "rust": 234.4,
-    "without Node.js": 140.6
+    "typescript": 671.9,
+    "rust": 171.9,
+    "without Node.js": 171.9
   }
 }

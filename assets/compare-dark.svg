@@ -1,40 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="270" viewBox="0 0 840 270" role="img" aria-label="First screen: 4× faster (Rust 62 ms, TypeScript 250 ms). List of updates: 2.3× faster (Rust 173 ms, TypeScript 406 ms). Memory: 8× less (Rust 14 MB, TypeScript 113 MB)">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="318" viewBox="0 0 840 318" role="img" aria-label="First screen: 2.3× faster (without Node.js 63 ms, ripen 2 110 ms, ripen 1.6 251 ms). List of updates: 1.5× faster (without Node.js 297 ms, ripen 2 281 ms, ripen 1.6 435 ms). Memory: 2× less (without Node.js 14 MB, ripen 2 56 MB, ripen 1.6 112 MB)">
 <defs>
 <radialGradient id="g0" cx="50%" cy="0%" r="75%"><stop offset="0" stop-color="#f97316" stop-opacity="0.22"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
 </defs>
-<rect x=".5" y=".5" width="839" height="269" rx="14" fill="#0d1117" stroke="#2b323b"/>
-<rect x=".5" y=".5" width="839" height="269" rx="14" fill="url(#g0)"/>
+<rect x=".5" y=".5" width="839" height="317" rx="14" fill="#0d1117" stroke="#2b323b"/>
+<rect x=".5" y=".5" width="839" height="317" rx="14" fill="url(#g0)"/>
 <text x="32" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="start">First screen</text>
-<text x="32" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-weight="800" font-size="42" letter-spacing="-1" fill="#f97316">4×<tspan font-size="18" font-weight="600" letter-spacing="0" dx="8">faster</tspan></text>
-<text x="32" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="start">Rust</text>
-<text x="253.33" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="end">62 ms</text>
+<text x="32" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-weight="800" font-size="42" letter-spacing="-1" fill="#f97316">2.3×<tspan font-size="18" font-weight="600" letter-spacing="0" dx="8">faster</tspan></text>
+<text x="32" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="start">without Node.js</text>
+<text x="253.33" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="end">63 ms</text>
 <rect x="32" y="139" width="221.33" height="12" rx="6" fill="#1b222b"/>
-<rect x="32" y="139" width="55.16" height="12" rx="6" fill="#f97316"/>
-<text x="32" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="start">TypeScript</text>
-<text x="253.33" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="end">250 ms</text>
+<rect x="32" y="139" width="55.84" height="12" rx="6" fill="#f97316"/>
+<text x="32" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="start">ripen 2</text>
+<text x="253.33" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="end">110 ms</text>
 <rect x="32" y="187" width="221.33" height="12" rx="6" fill="#1b222b"/>
-<rect x="32" y="187" width="221.33" height="12" rx="6" fill="#5b6672"/>
-<path d="M281.33 30V218" stroke="#262d36" stroke-width="1.5"/>
+<rect x="32" y="187" width="97.15" height="12" rx="6" fill="#f97316"/>
+<text x="32" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="start">ripen 1.6</text>
+<text x="253.33" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="end">251 ms</text>
+<rect x="32" y="235" width="221.33" height="12" rx="6" fill="#1b222b"/>
+<rect x="32" y="235" width="221.33" height="12" rx="6" fill="#5b6672"/>
+<path d="M281.33 30V266" stroke="#262d36" stroke-width="1.5"/>
 <text x="309.33" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="start">List of updates</text>
-<text x="309.33" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-weight="800" font-size="42" letter-spacing="-1" fill="#f97316">2.3×<tspan font-size="18" font-weight="600" letter-spacing="0" dx="8">faster</tspan></text>
-<text x="309.33" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="start">Rust</text>
-<text x="530.67" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="end">173 ms</text>
+<text x="309.33" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-weight="800" font-size="42" letter-spacing="-1" fill="#f97316">1.5×<tspan font-size="18" font-weight="600" letter-spacing="0" dx="8">faster</tspan></text>
+<text x="309.33" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="start">without Node.js</text>
+<text x="530.67" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="end">297 ms</text>
 <rect x="309.33" y="139" width="221.33" height="12" rx="6" fill="#1b222b"/>
-<rect x="309.33" y="139" width="94.27" height="12" rx="6" fill="#f97316"/>
-<text x="309.33" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="start">TypeScript</text>
-<text x="530.67" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="end">406 ms</text>
+<rect x="309.33" y="139" width="151.24" height="12" rx="6" fill="#f97316"/>
+<text x="309.33" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="start">ripen 2</text>
+<text x="530.67" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="end">281 ms</text>
 <rect x="309.33" y="187" width="221.33" height="12" rx="6" fill="#1b222b"/>
-<rect x="309.33" y="187" width="221.33" height="12" rx="6" fill="#5b6672"/>
-<path d="M558.67 30V218" stroke="#262d36" stroke-width="1.5"/>
+<rect x="309.33" y="187" width="143.19" height="12" rx="6" fill="#f97316"/>
+<text x="309.33" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="start">ripen 1.6</text>
+<text x="530.67" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="end">435 ms</text>
+<rect x="309.33" y="235" width="221.33" height="12" rx="6" fill="#1b222b"/>
+<rect x="309.33" y="235" width="221.33" height="12" rx="6" fill="#5b6672"/>
+<path d="M558.67 30V266" stroke="#262d36" stroke-width="1.5"/>
 <text x="586.67" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="start">Memory</text>
-<text x="586.67" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-weight="800" font-size="42" letter-spacing="-1" fill="#f97316">8×<tspan font-size="18" font-weight="600" letter-spacing="0" dx="8">less</tspan></text>
-<text x="586.67" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="start">Rust</text>
+<text x="586.67" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-weight="800" font-size="42" letter-spacing="-1" fill="#f97316">2×<tspan font-size="18" font-weight="600" letter-spacing="0" dx="8">less</tspan></text>
+<text x="586.67" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="start">without Node.js</text>
 <text x="808" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="end">14 MB</text>
 <rect x="586.67" y="139" width="221.33" height="12" rx="6" fill="#1b222b"/>
-<rect x="586.67" y="139" width="27.2" height="12" rx="6" fill="#f97316"/>
-<text x="586.67" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="start">TypeScript</text>
-<text x="808" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="end">113 MB</text>
+<rect x="586.67" y="139" width="27.57" height="12" rx="6" fill="#f97316"/>
+<text x="586.67" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="start">ripen 2</text>
+<text x="808" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#f0f6fc" text-anchor="end">56 MB</text>
 <rect x="586.67" y="187" width="221.33" height="12" rx="6" fill="#1b222b"/>
-<rect x="586.67" y="187" width="221.33" height="12" rx="6" fill="#5b6672"/>
-<text x="32" y="246" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#a9b3be" text-anchor="start">ripen checking its own project, with live data from npm. Windows 11, i7-12700H, Node.js 26.</text>
+<rect x="586.67" y="187" width="111.86" height="12" rx="6" fill="#f97316"/>
+<text x="586.67" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="start">ripen 1.6</text>
+<text x="808" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#a9b3be" text-anchor="end">112 MB</text>
+<rect x="586.67" y="235" width="221.33" height="12" rx="6" fill="#1b222b"/>
+<rect x="586.67" y="235" width="221.33" height="12" rx="6" fill="#5b6672"/>
+<text x="32" y="294" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#a9b3be" text-anchor="start">Installed from npm. Windows 11, i7-12700H, Node.js 26.</text>
 </svg>
