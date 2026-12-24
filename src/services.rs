@@ -14,7 +14,7 @@ use crate::http::Internet;
 use crate::registry::Registry;
 use crate::run::Processes;
 use crate::types::{
-    ChangelogResult, FetchResult, Frequency, PackageManager, ProjectInfo, RegistryVersion, RipenConfig,
+    ChangelogResult, FetchResult, Frequency, Installation, PackageManager, ProjectInfo, RegistryVersion, RipenConfig,
 };
 use crate::utils;
 
@@ -35,7 +35,8 @@ pub trait Services {
     /// `on_file` is called when a changelog file is tried because GitHub has no release notes.
     fn changelog(&self, package: &str, from: &str, to: &str, on_file: Box<dyn Fn()>) -> Task<ChangelogResult>;
     fn repo_url(&self, package: &str) -> Task<String>;
-    fn latest_version(&self, package: &str) -> Task<Option<String>>;
+    /// The newest version of ripen where it was installed from.
+    fn latest_version(&self, installation: Installation) -> Task<Option<String>>;
     /// Get the GitHub token ready, which takes a moment.
     fn prepare_github_token(&self);
 
@@ -113,9 +114,8 @@ impl Services for Live {
         self.ask(move |registry| registry.fetch_repo_url(&package))
     }
 
-    fn latest_version(&self, package: &str) -> Task<Option<String>> {
-        let package = package.to_owned();
-        self.ask(move |registry| registry.fetch_latest_version(&package))
+    fn latest_version(&self, installation: Installation) -> Task<Option<String>> {
+        self.ask(move |registry| registry.fetch_latest_version(installation))
     }
 
     fn prepare_github_token(&self) {

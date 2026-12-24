@@ -7,8 +7,8 @@ use std::thread;
 use std::time::Duration;
 
 use serde::de::DeserializeOwned;
-use ureq::Agent;
 use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
+use ureq::{Agent, ResponseExt};
 
 /// Some packages have a history of more than 10 MB.
 const MAX_BODY: u64 = 1024 * 1024 * 1024;
@@ -27,6 +27,8 @@ impl<'a> Request<'a> {
 
 pub struct Response {
     pub status: u16,
+    /// The address that answered, after all redirects.
+    pub url: String,
     /// Identifies this version of the answer.
     pub etag: Option<String>,
     /// Arrives while it is read.
@@ -92,9 +94,10 @@ impl Http for Internet {
         }
         let response = builder.call().map_err(ureq::Error::into_io)?;
         let status = response.status().as_u16();
+        let url = response.get_uri().to_string();
         let etag = response.headers().get("etag").and_then(|etag| etag.to_str().ok()).map(str::to_owned);
         let body = Box::new(response.into_body().into_with_config().limit(MAX_BODY).reader());
-        Ok(Response { status, etag, body })
+        Ok(Response { status, url, etag, body })
     }
 
     fn get_later(&self, url: &str, timeout: Duration) -> Receiver<io::Result<Response>> {

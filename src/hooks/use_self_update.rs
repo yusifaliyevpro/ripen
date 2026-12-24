@@ -1,10 +1,10 @@
 use ink_tui::prelude::*;
 
+use crate::registry::PACKAGE;
 use crate::services::SERVICES;
 use crate::types::{Installation, PackageManager};
 use crate::versions::is_newer_version;
 
-const PACKAGE: &str = "ripencli";
 /// Not on the website: whoever owned its address later could change what people run.
 const RELEASES: &str = "https://github.com/yusifaliyevpro/ripen/releases/latest/download";
 
@@ -50,7 +50,7 @@ pub fn use_self_update(current_version: &str, installation: Installation) -> Sel
     use_effect(
         move || {
             spawn(async move {
-                if let Some(latest) = services.latest_version(PACKAGE).await {
+                if let Some(latest) = services.latest_version(installation).await {
                     services.save_cached_latest_version(&latest);
                 }
             });

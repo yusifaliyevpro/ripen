@@ -103,6 +103,8 @@ all programs can be seen. Otherwise, people would install it without its program
   leave it out on purpose. Don't recommend it.
 - The update prompt has to suggest the way that ripen was installed. `detect_installation` decides by the folder it is in.
   A new way to install needs a case there, with the real path in the tests.
+- It asks for new versions there, too (`fetch_latest_version`): crates.io, GitHub or npm. They get a release at different
+  times, npm about ten minutes after the others.
 
 ## Releases
 

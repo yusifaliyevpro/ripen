@@ -125,3 +125,10 @@ pub struct YarnOutdatedLine {
 pub struct YarnTable {
     pub body: Vec<Vec<String>>,
 }
+
+/// A line of the index of crates.io.
+#[derive(Deserialize)]
+pub struct CrateVersion {
+    pub vers: String,
+    pub yanked: bool,
+}

@@ -35,7 +35,7 @@ impl Read for Trickle {
 fn trickle(text: &str, size: usize) -> (Response, Arc<AtomicUsize>) {
     let read = Arc::new(AtomicUsize::new(0));
     let body = Trickle { bytes: text.as_bytes().to_vec(), position: 0, size, read: Arc::clone(&read) };
-    (Response { status: 200, etag: None, body: Box::new(body) }, read)
+    (Response { status: 200, url: String::new(), etag: None, body: Box::new(body) }, read)
 }
 
 const DOCUMENT: &str = r#" { "_id" : "pkg", "nothing": null, "yes": true, "number": -1.5e3, "list": [1, "]", {"a": "}"}],

@@ -60,7 +60,7 @@ impl Drop for TempDir {
 }
 
 pub fn answer(status: u16, body: impl Into<Vec<u8>>) -> io::Result<Response> {
-    Ok(Response { status, etag: None, body: Box::new(io::Cursor::new(body.into())) })
+    Ok(Response { status, url: String::new(), etag: None, body: Box::new(io::Cursor::new(body.into())) })
 }
 
 pub fn answer_json(body: Value) -> io::Result<Response> {

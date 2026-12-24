@@ -12,11 +12,17 @@ use crate::changelog_file::{github_slug, parse_changelog_file};
 use crate::http::{Http, Request, Response, encode_name};
 use crate::packument::Packument;
 use crate::run::Shell;
-use crate::schemas::{GitHubRelease, NpmVersionManifest};
-use crate::types::{ChangelogEntry, ChangelogFile, ChangelogResult, RegistryVersion};
+use crate::schemas::{CrateVersion, GitHubRelease, NpmVersionManifest};
+use crate::types::{ChangelogEntry, ChangelogFile, ChangelogResult, Installation, RegistryVersion};
 use crate::versions::{compare_full_versions, compare_versions, is_major_pinned, major, prerelease_channel};
 
 const CHANGELOG_FILES: [&str; 4] = ["CHANGELOG.md", "changelog.md", "CHANGES.md", "HISTORY.md"];
+/// The name of ripen on npm and crates.io.
+pub const PACKAGE: &str = "ripencli";
+/// All versions on crates.io, one in each line.
+const CRATE_INDEX: &str = "https://index.crates.io/ri/pe/ripencli";
+/// Redirects to the newest release.
+const LATEST_RELEASE: &str = "https://github.com/yusifaliyevpro/ripen/releases/latest";
 const NO_NOTES: &str = "No release notes.";
 
 pub struct Registry<H, S> {
@@ -235,9 +241,27 @@ impl<H: Http, S: Shell> Registry<H, S> {
         Some(ChangelogResult { entries, is_rate_limited: false, file })
     }
 
-    /// The newest version of a package, for the check for updates of ripen itself.
-    pub fn fetch_latest_version(&self, package: &str) -> Option<String> {
-        self.manifest(package, Some(Duration::from_secs(3))).map(|manifest| manifest.version)
+    /// The newest version of ripen itself. Each place gets a new version at a different time, so only
+    /// the one that ripen came from knows what can be installed.
+    pub fn fetch_latest_version(&self, installation: Installation) -> Option<String> {
+        let timeout = Duration::from_secs(3);
+        let ask = |url| self.http.get(&Request { timeout, ..Request::new(url) }).ok().filter(Response::is_ok);
+        match installation {
+            Installation::PackageManager(_) => self.manifest(PACKAGE, Some(timeout)).map(|manifest| manifest.version),
+            Installation::Cargo | Installation::PnpmCrate => {
+                let index = ask(CRATE_INDEX)?.bytes().ok()?;
+                let versions = index.split(|&byte| byte == b'\n').filter_map(|line| serde_json::from_slice(line).ok());
+                versions
+                    .filter(|version: &CrateVersion| !version.yanked && !version.vers.contains('-'))
+                    .map(|version| version.vers)
+                    .max_by(|a, b| compare_versions(a, b))
+            }
+            // Not the API, which allows only a few requests without a token.
+            Installation::Download | Installation::PnpmRelease => {
+                let release = ask(LATEST_RELEASE)?.url;
+                release.rsplit_once("/releases/tag/v").map(|(_, version)| version.to_owned())
+            }
+        }
     }
 
     /// The package's page on GitHub, or an empty string.
