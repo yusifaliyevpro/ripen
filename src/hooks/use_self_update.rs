@@ -16,9 +16,7 @@ impl Installation {
                 let action = if manager == PackageManager::Yarn { "global add" } else { "add -g" };
                 format!("{manager} {action} {PACKAGE}@{version}")
             }
-            Self::Cargo { has_binstall } => {
-                format!("cargo {} {PACKAGE}@{version}", if has_binstall { "binstall" } else { "install" })
-            }
+            Self::Cargo => format!("cargo install {PACKAGE}@{version}"),
             Self::PnpmRelease => format!("pnpm add -g ripen@gh-release:yusifaliyevpro/ripen@{version}"),
             Self::PnpmCrate => format!("pnpm add -g crate:{PACKAGE}@{version}"),
             // The scripts replace ripen where it is.

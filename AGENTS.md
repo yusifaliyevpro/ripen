@@ -96,8 +96,8 @@ all programs can be seen. Otherwise, people would install it without its program
 - `install/install.sh` and `install/install.ps1` are attached to every GitHub release. They aren't on the website on purpose:
   the address is part of every installed ripen (`use_self_update.rs`), and whoever owned the domain later could change what
   people run.
-- `cargo install ripencli` builds ripen, and `cargo binstall ripencli` downloads it from the GitHub release. The addresses are
-  in `Cargo.toml`. The crate is called `ripencli` because `ripen` is taken.
+- `cargo install ripencli` builds ripen. The crate is called `ripencli` because `ripen` is taken. `cargo binstall` is left out
+  on purpose, like `gh-release:` below.
 - `pnpm add -g crate:ripencli` builds ripen, too.
 - `pnpm add -g ripen@gh-release:yusifaliyevpro/ripen` works, and the update prompt knows it, but the readme and the website
   leave it out on purpose. Don't recommend it.

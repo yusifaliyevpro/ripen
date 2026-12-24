@@ -105,9 +105,7 @@ fn builds_the_update_command_of_each_manager() {
 #[test]
 fn suggests_the_way_that_ripen_was_installed() {
     let command = |installation: Installation, sfw| installation.update_command("2.0.0", sfw);
-    let cargo = |has_binstall| Installation::Cargo { has_binstall };
-    assert_eq!(command(cargo(false), false), "cargo install ripencli@2.0.0");
-    assert_eq!(command(cargo(true), false), "cargo binstall ripencli@2.0.0");
+    assert_eq!(command(Installation::Cargo, false), "cargo install ripencli@2.0.0");
     assert_eq!(command(Installation::PnpmRelease, false), "pnpm add -g ripen@gh-release:yusifaliyevpro/ripen@2.0.0");
     assert_eq!(command(Installation::PnpmCrate, true), "sfw pnpm add -g crate:ripencli@2.0.0");
     let script = command(Installation::Download, false);
@@ -120,7 +118,7 @@ fn suggests_the_way_that_ripen_was_installed() {
     }
     // SFW only knows package managers.
     assert_eq!(command(Pnpm.into(), true), "sfw pnpm add -g ripencli@2.0.0");
-    assert_eq!(command(cargo(false), true), "sfw cargo install ripencli@2.0.0");
+    assert_eq!(command(Installation::Cargo, true), "sfw cargo install ripencli@2.0.0");
     assert_eq!(command(Installation::Download, true), script);
 }
 
