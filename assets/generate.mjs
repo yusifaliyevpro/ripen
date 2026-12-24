@@ -25,7 +25,7 @@ save(
   list({
     title: "ripen 2 and ripen 1.6",
     subtitle: "Installed from npm, checking a project in a real terminal, with live data",
-    accent: "#e0521f",
+    accent: "#f97316",
     names: 140,
     groups: all.map(({ title, result, word, bars }) => ({ title, note: `${result} ${word}`, bars: bars.toReversed() })),
     caption: "Medians of 20 runs on Windows 11, i7-12700H, Node.js 26. Shorter is better.",

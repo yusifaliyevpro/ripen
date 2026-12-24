@@ -1,39 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="499" viewBox="0 0 760 499" role="img" aria-label="ripen 2 and ripen 1.6. First screen: ripen 1.6 251 ms, ripen 2 110 ms, without Node.js 63 ms. List of outdated packages: ripen 1.6 435 ms, ripen 2 281 ms, without Node.js 297 ms. Peak memory: ripen 1.6 112 MB, ripen 2 56 MB, without Node.js 14 MB">
-<rect x=".5" y=".5" width="759" height="498" rx="12" fill="#ffffff" stroke="#d0d7de"/>
-<text x="28" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="start">ripen 2 and ripen 1.6</text>
-<text x="28" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">Installed from npm, checking a project in a real terminal, with live data</text>
-<text x="28" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">First screen</text>
-<text x="732" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e0521f" text-anchor="end">2.3× faster</text>
-<text x="28" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">ripen 1.6</text>
-<path fill="#8b8f97" d="M168 121.5h482a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-482z"/>
-<text x="663" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">251 ms</text>
-<text x="28" y="162" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">ripen 2</text>
-<path fill="#e0521f" d="M168 149.5h209.31a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-209.31z"/>
-<text x="390.31" y="162" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">110 ms</text>
-<text x="28" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">without Node.js</text>
-<path fill="#e0521f" d="M168 177.5h118.61a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-118.61z"/>
-<text x="299.61" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">63 ms</text>
-<text x="28" y="231" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">List of outdated packages</text>
-<text x="732" y="231" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e0521f" text-anchor="end">1.5× faster</text>
-<text x="28" y="259" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">ripen 1.6</text>
-<path fill="#8b8f97" d="M168 246.5h482a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-482z"/>
-<text x="663" y="259" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">435 ms</text>
-<text x="28" y="287" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">ripen 2</text>
-<path fill="#e0521f" d="M168 274.5h310.42a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-310.42z"/>
-<text x="491.42" y="287" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">281 ms</text>
-<text x="28" y="315" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">without Node.js</text>
-<path fill="#e0521f" d="M168 302.5h328.09a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-328.09z"/>
-<text x="509.09" y="315" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">297 ms</text>
-<text x="28" y="356" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">Peak memory</text>
-<text x="732" y="356" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e0521f" text-anchor="end">2× less</text>
-<text x="28" y="384" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">ripen 1.6</text>
-<path fill="#8b8f97" d="M168 371.5h482a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-482z"/>
-<text x="663" y="384" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">112 MB</text>
-<text x="28" y="412" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">ripen 2</text>
-<path fill="#e0521f" d="M168 399.5h241.61a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-241.61z"/>
-<text x="422.61" y="412" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">56 MB</text>
-<text x="28" y="440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">without Node.js</text>
-<path fill="#e0521f" d="M168 427.5h56.53a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-56.53z"/>
-<text x="237.53" y="440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">14 MB</text>
-<text x="28" y="477" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#57606a" text-anchor="start">Medians of 20 runs on Windows 11, i7-12700H, Node.js 26. Shorter is better.</text>
+<rect x=".5" y=".5" width="759" height="498" rx="12" fill="#0d1117" stroke="#30363d"/>
+<text x="28" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">ripen 2 and ripen 1.6</text>
+<text x="28" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">Installed from npm, checking a project in a real terminal, with live data</text>
+<text x="28" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">First screen</text>
+<text x="732" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f97316" text-anchor="end">2.3× faster</text>
+<text x="28" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">ripen 1.6</text>
+<path fill="#6e7681" d="M168 121.5h482a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-482z"/>
+<text x="663" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">251 ms</text>
+<text x="28" y="162" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">ripen 2</text>
+<path fill="#f97316" d="M168 149.5h209.31a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-209.31z"/>
+<text x="390.31" y="162" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="start">110 ms</text>
+<text x="28" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">without Node.js</text>
+<path fill="#f97316" d="M168 177.5h118.61a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-118.61z"/>
+<text x="299.61" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="start">63 ms</text>
+<text x="28" y="231" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">List of outdated packages</text>
+<text x="732" y="231" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f97316" text-anchor="end">1.5× faster</text>
+<text x="28" y="259" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">ripen 1.6</text>
+<path fill="#6e7681" d="M168 246.5h482a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-482z"/>
+<text x="663" y="259" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">435 ms</text>
+<text x="28" y="287" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">ripen 2</text>
+<path fill="#f97316" d="M168 274.5h310.42a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-310.42z"/>
+<text x="491.42" y="287" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="start">281 ms</text>
+<text x="28" y="315" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">without Node.js</text>
+<path fill="#f97316" d="M168 302.5h328.09a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-328.09z"/>
+<text x="509.09" y="315" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="start">297 ms</text>
+<text x="28" y="356" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">Peak memory</text>
+<text x="732" y="356" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f97316" text-anchor="end">2× less</text>
+<text x="28" y="384" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">ripen 1.6</text>
+<path fill="#6e7681" d="M168 371.5h482a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-482z"/>
+<text x="663" y="384" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">112 MB</text>
+<text x="28" y="412" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">ripen 2</text>
+<path fill="#f97316" d="M168 399.5h241.61a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-241.61z"/>
+<text x="422.61" y="412" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="start">56 MB</text>
+<text x="28" y="440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">without Node.js</text>
+<path fill="#f97316" d="M168 427.5h56.53a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-56.53z"/>
+<text x="237.53" y="440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="start">14 MB</text>
+<text x="28" y="477" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#a9b3be" text-anchor="start">Medians of 20 runs on Windows 11, i7-12700H, Node.js 26. Shorter is better.</text>
 </svg>
