@@ -20,6 +20,7 @@ use crate::support::{Calls, DOWN, ESCAPE, PAGE_DOWN, RIGHT, UP, package, package
 pub struct Fake {
     pub cached_version: Option<String>,
     pub latest_version: Option<String>,
+    pub latest_version_requests: Calls<Installation>,
     pub saved_versions: Calls<String>,
     pub outdated: Option<FetchResult>,
     pub versions: Option<Vec<RegistryVersion>>,
@@ -69,7 +70,8 @@ impl Services for Fake {
         answer(&Some(self.repo_url.clone()))
     }
 
-    fn latest_version(&self, _: &str) -> Task<Option<String>> {
+    fn latest_version(&self, installation: Installation) -> Task<Option<String>> {
+        self.latest_version_requests.add(installation);
         answer(&Some(self.latest_version.clone()))
     }
 

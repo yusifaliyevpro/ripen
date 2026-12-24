@@ -132,6 +132,16 @@ fn remembers_the_newest_version_for_the_next_run() {
     }
 }
 
+#[test]
+fn asks_for_the_newest_version_where_ripen_came_from() {
+    for installation in [Installation::from(Bun), Installation::Cargo, Installation::Download] {
+        let fake = Shared::new(Fake::default());
+        let _app = with_services(&fake, jsx! { <SelfUpdateProbe installation={installation} /> });
+        settle();
+        assert_eq!(fake.latest_version_requests.all(), [installation]);
+    }
+}
+
 // ── use_terminal_output ──────────────────────────────────────────────
 
 #[component]

@@ -1,12 +1,13 @@
 use std::io;
 use std::path::Path;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread;
 
 use ripen::http::{Http, Request, Response};
 use ripen::registry::Registry;
 use ripen::run::{RunResult, Shell};
-use ripen::types::{ChangelogEntry, ChangelogFile, ChangelogResult};
+use ripen::types::{ChangelogEntry, ChangelogFile, ChangelogResult, Installation, PackageManager};
 use serde_json::{Value, json};
 
 use crate::support::{FakeShell, answer, answer_json, offline};
@@ -22,24 +23,70 @@ fn always(status: u16, body: Value) -> impl Http {
 
 // ── Versions ─────────────────────────────────────────────────────────
 
-#[test]
-fn fetches_the_latest_version() {
-    let fetch = |status, body| registry(always(status, body)).fetch_latest_version("ripencli");
-    assert_eq!(fetch(200, json!({ "version": "3.4.5" })).as_deref(), Some("3.4.5"));
-    assert_eq!(fetch(500, json!({})), None);
-    assert_eq!(fetch(200, json!({ "version": 42 })), None);
-    assert_eq!(registry(|_: &Request<'_>| offline()).fetch_latest_version("ripencli"), None);
+const NPM: Installation = Installation::PackageManager(PackageManager::Npm);
+
+/// What is asked for, and the version that ripen makes of the answer.
+fn latest_version(installation: Installation, answer: impl Fn() -> io::Result<Response> + Send + Sync) -> [String; 2] {
+    let asked = Mutex::new(Vec::new());
+    let http = |request: &Request<'_>| {
+        asked.lock().unwrap().push(request.url.to_owned());
+        // npm answers with 406 when asked for abbreviated metadata here.
+        assert!(request.headers.is_empty());
+        answer()
+    };
+    let version = registry(http).fetch_latest_version(installation);
+    [asked.into_inner().unwrap().join(" "), version.unwrap_or_else(|| "none".to_owned())]
 }
 
-/// The registry answers with 406 when asked for abbreviated metadata here.
 #[test]
-fn does_not_request_abbreviated_metadata_of_the_latest_version() {
-    let http = |request: &Request<'_>| {
-        assert_eq!(request.url, "https://registry.npmjs.org/ripencli/latest");
-        assert!(request.headers.is_empty());
-        answer_json(json!({ "version": "3.4.5" }))
+fn asks_npm_for_the_latest_version_when_installed_with_a_package_manager() {
+    let url = "https://registry.npmjs.org/ripencli/latest";
+    for manager in [PackageManager::Npm, PackageManager::Pnpm, PackageManager::Yarn, PackageManager::Bun] {
+        assert_eq!(latest_version(manager.into(), || answer_json(json!({ "version": "3.4.5" }))), [url, "3.4.5"]);
+    }
+    assert_eq!(latest_version(NPM, || answer_json(json!({ "version": 42 }))), [url, "none"]);
+}
+
+#[test]
+fn asks_crates_io_for_the_latest_version_when_built_by_cargo_or_pnpm() {
+    let url = "https://index.crates.io/ri/pe/ripencli";
+    // Versions are in the order in which they were published.
+    let lines = [
+        json!({ "name": "ripencli", "vers": "2.9.0", "deps": [], "yanked": false }),
+        json!({ "name": "ripencli", "vers": "2.10.0", "deps": [], "yanked": false }),
+        json!({ "name": "ripencli", "vers": "2.8.1", "deps": [], "yanked": false }),
+        json!({ "name": "ripencli", "vers": "2.11.0", "deps": [], "yanked": true }),
+        json!({ "name": "ripencli", "vers": "3.0.0-rc.1", "deps": [], "yanked": false }),
+    ];
+    let index = lines.map(|line| line.to_string() + "\n").concat();
+    for installation in [Installation::Cargo, Installation::PnpmCrate] {
+        assert_eq!(latest_version(installation, || answer(200, index.as_str())), [url, "2.10.0"]);
+        assert_eq!(latest_version(installation, || answer(200, "<html>")), [url, "none"]);
+    }
+}
+
+#[test]
+fn asks_github_for_the_latest_version_when_downloaded_from_there() {
+    let url = "https://github.com/yusifaliyevpro/ripen/releases/latest";
+    // GitHub redirects to the newest release.
+    let ends_at = |address: &str| {
+        let url = address.to_owned();
+        move || Ok(Response { url: url.clone(), ..answer(200, "<html>")? })
     };
-    assert!(registry(http).fetch_latest_version("ripencli").is_some());
+    for installation in [Installation::Download, Installation::PnpmRelease] {
+        let release = ends_at("https://github.com/yusifaliyevpro/ripen/releases/tag/v3.4.5");
+        assert_eq!(latest_version(installation, release), [url, "3.4.5"]);
+        let no_releases = ends_at("https://github.com/yusifaliyevpro/ripen/releases");
+        assert_eq!(latest_version(installation, no_releases), [url, "none"]);
+    }
+}
+
+#[test]
+fn finds_no_latest_version_without_an_answer() {
+    for installation in [NPM, Installation::Cargo, Installation::Download] {
+        assert_eq!(latest_version(installation, || answer(500, "{}"))[1], "none");
+        assert_eq!(latest_version(installation, offline)[1], "none");
+    }
 }
 
 fn some_versions() -> Value {
