@@ -1,35 +1,38 @@
-import { PackageTabs } from "@/components/PackageTabs";
-
 export const metadata = {
   title: "Installation",
-  description: "Install ripen with npm, pnpm, yarn, or bun.",
+  description: "Install ripen with Cargo, pnpm, a script, or from npm.",
 };
 
 # Installation
 
-## Requirements
+ripen is a native program for **Windows, macOS and Linux**, on x64 and arm64. All ways below install the same program.
 
-- **Windows, macOS or Linux**, on x64 or arm64
-- **Node.js** 18 or later, if you install it from npm
-- One of: **npm**, **pnpm**, **yarn**, or **bun**
+## Cargo
 
-## Install Globally
+With [Rust](https://rustup.rs), this builds ripen in about a minute:
 
-Install ripen as a global CLI tool with your preferred package manager:
+```bash
+cargo install ripencli
+```
 
-<PackageTabs
-  pnpm="pnpm add -g ripencli"
-  npm="npm install -g ripencli"
-  yarn="yarn global add ripencli"
-  bun="bun add -g ripencli"
-/>
+If you have [cargo-binstall](https://github.com/cargo-bins/cargo-binstall), `cargo binstall ripencli` downloads the finished
+program instead.
 
-From version 2 on, ripen is a native program. The package on npm brings only the one for your system, and no install scripts
-run. On other systems, install the last version that runs everywhere with `ripencli@1`.
+## pnpm
 
-## Install Without Node.js
+pnpm 12.28 and newer can install programs that aren't on npm. This builds ripen, and brings its own Rust for it, about 1 GB:
 
-ripen is a native program, and starts even faster without Node.js.
+```bash
+pnpm add -g crate:ripencli
+```
+
+This downloads the finished program from the release on GitHub:
+
+```bash
+pnpm add -g ripen@gh-release:yusifaliyevpro/ripen
+```
+
+## Script
 
 On macOS and Linux:
 
@@ -48,22 +51,16 @@ read them first. They download ripen for your system from the same place, compar
 `~/.local/bin`, or `%LOCALAPPDATA%\Programs\ripen` on Windows. Set `RIPEN_INSTALL` to choose another folder, and
 `RIPEN_VERSION` for another version.
 
-With pnpm 12.28 or newer:
+## npm
+
+The package on npm works with every package manager:
 
 ```bash
-pnpm add -g ripen@gh-release:yusifaliyevpro/ripen   # downloads the finished program
-pnpm add -g crate:ripencli                          # builds it on your computer
+pnpm add -g ripencli
 ```
 
-Building takes a minute or two, and pnpm downloads its own Rust for it, about 1 GB. Use the first one unless you want to
-build ripen yourself.
-
-With [Rust](https://rustup.rs), you can also use Cargo:
-
-```bash
-cargo binstall ripencli   # downloads it, needs cargo-binstall
-cargo install ripencli    # builds it
-```
+It needs **Node.js** 18 or later, and starts through it, which takes a moment longer. It brings only the program for your
+system, and no install scripts run. On systems without a program, install `ripencli@1`.
 
 ## Verify Installation
 
@@ -73,7 +70,7 @@ After installing, verify that ripen is available:
 ripen --version
 ```
 
-This should print the current version number (e.g., `2.0.0`).
+This should print the current version number (e.g., `2.1.1`).
 
 ## Usage
 
@@ -94,16 +91,7 @@ ripen -g
 ## Updating ripen
 
 ripen checks for updates automatically. When there is a new version, it asks you at the next start, and copies the command that
-fits the way you installed it. With a package manager, you can also run:
-
-<PackageTabs
-  pnpm="pnpm add -g ripencli@latest"
-  npm="npm install -g ripencli@latest"
-  yarn="yarn global add ripencli@latest"
-  bun="bun add -g ripencli@latest"
-/>
-
-If you installed it with a script, run the same script again. It updates ripen where it is.
+fits the way you installed it. You can also run the command from above again, or the script. It updates ripen where it is.
 
 ## Next Steps
 

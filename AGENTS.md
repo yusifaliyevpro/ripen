@@ -107,8 +107,9 @@ all programs can be seen. Otherwise, people would install it without its program
 ## Releases
 
 Raise `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and open a pull request. When it is merged,
-`publish.yml` runs CI, publishes the programs that CI built and tested to npm, creates the tag and the GitHub release with
-downloads, and publishes to crates.io. Versions such as `2.1.0-rc.0` go to `ripencli@next`, and users aren't asked to update to them.
+`publish.yml` runs CI, and then does three things at the same time: it publishes the programs that CI built and tested to npm,
+creates the tag and the GitHub release with downloads, and publishes to crates.io. If one of them fails, repeat the failed
+job of that run. A new run would see the tag and do nothing. Versions such as `2.1.0-rc.0` go to `ripencli@next`, and users aren't asked to update to them.
 
 The release notes are generated from the pull requests, so give them titles that read well there. There is no changelog
 file. The changelog page of the website shows the GitHub releases.

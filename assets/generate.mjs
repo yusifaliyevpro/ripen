@@ -5,14 +5,14 @@ import { list, panels, save, saveThemes } from "./draw.mjs";
 
 const results = JSON.parse(readFileSync(join(import.meta.dirname, "../bench/results.json"), "utf8"));
 const measure = (title, metric, unit, word) => {
-  const { typescript, rust, "without Node.js": alone } = results[metric];
+  const { typescript, "without Node.js": rust } = results[metric];
   const factor = typescript / rust;
   const bar = (name, value, isOurs) => ({ name, value, label: `${Math.round(value)} ${unit}`, isOurs });
   return {
     title,
     word,
     result: `${factor < 5 ? Number(factor.toFixed(1)) : Math.round(factor)}×`,
-    bars: [bar("without Node.js", alone, true), bar("ripen 2", rust, true), bar("ripen 1.6", typescript, false)],
+    bars: [bar(`v${results.version}*`, rust, true), bar("v1.6.0", typescript, false)],
   };
 };
 const all = [
@@ -23,12 +23,12 @@ const all = [
 save(
   join(import.meta.dirname, "compare.svg"),
   list({
-    title: "ripen 2 and ripen 1.6",
-    subtitle: "Installed from npm, checking a project in a real terminal, with live data",
+    title: `ripen v${results.version} and v1.6.0`,
+    subtitle: "Checking a project in a real terminal, with live data from npm",
     accent: "#f97316",
-    names: 140,
+    names: 100,
     groups: all.map(({ title, result, word, bars }) => ({ title, note: `${result} ${word}`, bars: bars.toReversed() })),
-    caption: "Medians of 20 runs on Windows 11, i7-12700H, Node.js 26. Shorter is better.",
+    caption: "* Installed with Cargo or a script. pnpm adds about 20 ms. Windows 11, i7-12700H, Node.js 26. Shorter is better.",
   }),
 );
 saveThemes(import.meta.dirname, "compare", (theme) =>
@@ -36,6 +36,6 @@ saveThemes(import.meta.dirname, "compare", (theme) =>
     accent: "#f97316",
     glow: ["#f97316"],
     panels: all.map((one, index) => ({ ...one, title: ["First screen", "List of updates", "Memory"][index] })),
-    caption: "Installed from npm. Windows 11, i7-12700H, Node.js 26.",
+    caption: "* Installed with Cargo or a script. pnpm adds about 20 ms. Windows 11, i7-12700H, Node.js 26.",
   }),
 );
