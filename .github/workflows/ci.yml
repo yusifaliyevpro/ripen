@@ -38,6 +38,9 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
 
+      - name: Rehearse publishing to crates.io
+        run: cargo publish --dry-run --locked
+
   test:
     name: Tests (${{ matrix.os }})
     strategy:
@@ -187,9 +190,63 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: programs
+          pattern: "*-*"
 
       - name: Build the npm packages
         run: node npm/build.mjs programs
 
       - name: Install them from a local registry with npm, pnpm, yarn and bun
         run: node npm/test.mjs
+
+  pack:
+    name: Pack the downloads
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the programs
+        uses: actions/download-artifact@v8
+        with:
+          path: programs
+          pattern: "*-*"
+
+      - name: Pack them with the install scripts and checksums
+        run: install/pack.sh programs release
+
+      - name: Upload everything for the GitHub release
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+          retention-days: 7
+
+  scripts:
+    name: Try the install scripts (${{ matrix.os }})
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Download the packed release
+        uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+
+      - name: Install and update ripen with the scripts
+        run: node install/test.mjs release

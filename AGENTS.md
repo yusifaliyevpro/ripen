@@ -16,6 +16,8 @@ cargo clippy --all-targets -- -D warnings
 
 node npm/build.mjs <programs>                # put the npm packages together, see below
 node npm/test.mjs                            # install them with npm, pnpm, yarn and bun
+install/pack.sh <programs> <output>          # pack what a GitHub release offers
+node install/test.mjs <output>               # try the install scripts for this system
 SCANS=20 node bench/compare.mjs <folder>     # compare the speed with 1.6.0, writes bench/results.json
 node assets/generate.mjs                     # draw the charts in the readme from it
 ```
@@ -54,7 +56,7 @@ main.rs  →  detector.rs  →  fetcher.rs  →  ui/app.rs  →  build_commands.
 ```
 
 - `main.rs`: options, and what is printed at the end.
-- `detector.rs`: finds the package manager by its lock file, and the name of the project.
+- `detector.rs`: finds the package manager by its lock file, the name of the project, and how ripen itself was installed.
 - `fetcher.rs`: checks every dependency of `package.json` with the npm registry, or asks the package managers for global
   packages.
 - `packument.rs`, `json.rs`, `answers.rs`: reading npm's documents, see below. `http.rs` does the requests.
@@ -89,13 +91,23 @@ all programs can be seen. Otherwise, people would install it without its program
 
 `npm/targets.mjs` lists the systems. A new one has to be added there and in the matrix of `ci.yml`.
 
+## Other ways to install
+
+- `install/install.sh` and `install/install.ps1` are attached to every GitHub release. They aren't on the website on purpose:
+  the address is part of every installed ripen (`use_self_update.rs`), and whoever owned the domain later could change what
+  people run.
+- `cargo install ripencli` builds ripen, and `cargo binstall ripencli` downloads it from the GitHub release. The addresses are
+  in `Cargo.toml`. The crate is called `ripencli` because `ripen` is taken.
+- The update prompt has to suggest the way that ripen was installed. `detect_installation` decides by the folder it is in.
+  A new way to install needs a case there, with the real path in the tests.
+
 ## Releases
 
 Raise `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and open a pull request. When it is merged,
-`publish.yml` runs CI, publishes the programs that CI built and tested, and creates the tag and the GitHub release with
-downloads. Versions such as `2.1.0-rc.0` go to `ripencli@next`, and users aren't asked to update to them.
+`publish.yml` runs CI, publishes the programs that CI built and tested to npm, creates the tag and the GitHub release with
+downloads, and publishes to crates.io. Versions such as `2.1.0-rc.0` go to `ripencli@next`, and users aren't asked to update to them.
 
 The release notes are generated from the pull requests, so give them titles that read well there. There is no changelog
 file. The changelog page of the website shows the GitHub releases.
 
-`publish.yml` can't be renamed: npm trusts it by its name.
+`publish.yml` can't be renamed: npm and crates.io trust it by its name.

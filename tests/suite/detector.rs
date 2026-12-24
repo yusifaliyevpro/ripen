@@ -1,6 +1,11 @@
 use std::env;
 
-use ripen::detector::{detect_package_manager_below, find_program, get_project_info, has_package_json};
+use std::path::Path;
+
+use ripen::detector::{
+    detect_installation, detect_package_manager_below, find_program, get_project_info, has_package_json,
+};
+use ripen::types::Installation;
 use ripen::types::PackageManager::{self, Bun, Npm, Pnpm, Yarn};
 use serde_json::json;
 
@@ -54,6 +59,53 @@ fn prefers_a_lockfile_in_the_nearest_directory_over_an_ancestor() {
     directory.write("pnpm-workspace.yaml", "");
     directory.write("docs/yarn.lock", "");
     assert_eq!(detect(&directory, "docs"), Yarn);
+}
+
+#[test]
+fn knows_which_package_manager_installed_ripen() {
+    // Where the current versions of all of them really put it.
+    for (path, manager) in [
+        ("C:/Users/me/AppData/Roaming/npm/node_modules/ripencli/node_modules/ripencli-win32-x64/ripen.exe", Npm),
+        ("/usr/local/lib/node_modules/ripencli/node_modules/ripencli-darwin-arm64/ripen", Npm),
+        ("/home/me/.nvm/versions/node/v24.4.1/lib/node_modules/ripencli-linux-x64/ripen", Npm),
+        (
+            "C:/Users/me/AppData/Local/pnpm/store/v11/links/@/ripencli/2.0.0-win32-x64/b9e8/node_modules/ripencli/ripen.exe",
+            Pnpm,
+        ),
+        ("D:/.pnpm-store/v11/links/@/ripencli/2.0.0-win32-x64/b9e8/node_modules/ripencli/ripen.exe", Pnpm),
+        ("/opt/tools/store/v11/links/@/ripencli/2.0.0-linux-x64/b9e8/node_modules/ripencli/ripen", Pnpm),
+        ("/home/me/.local/share/pnpm/global/5/.pnpm/ripencli@2.0.0-linux-x64/node_modules/ripencli/ripen", Pnpm),
+        ("C:/Users/me/AppData/Local/Yarn/Data/global/node_modules/ripencli-win32-x64/ripen.exe", Yarn),
+        ("/home/me/.config/yarn/global/node_modules/ripencli-linux-x64/ripen", Yarn),
+        ("/home/me/.bun/install/global/node_modules/ripencli-linux-x64/ripen", Bun),
+    ] {
+        assert_eq!(detect_installation(Path::new(path), None), Installation::PackageManager(manager), "{path}");
+    }
+}
+
+#[test]
+fn knows_that_cargo_installed_ripen() {
+    let home = TempDir::new();
+    let program = home.path().join("bin").join("ripen");
+    assert_eq!(detect_installation(&program, Some(home.path())), Installation::Cargo { has_binstall: false });
+    assert_eq!(
+        detect_installation(Path::new("/home/me/.cargo/bin/ripen"), None),
+        Installation::Cargo { has_binstall: false }
+    );
+    home.write(&format!("bin/cargo-binstall{}", env::consts::EXE_SUFFIX), "");
+    assert_eq!(detect_installation(&program, Some(home.path())), Installation::Cargo { has_binstall: true });
+}
+
+#[test]
+fn everything_else_was_downloaded() {
+    for path in [
+        "C:/Users/me/AppData/Local/Programs/ripen/ripen.exe",
+        "/home/me/.local/bin/ripen",
+        "/home/yarn/bin/ripen",
+        "/home/me/pnpm/ripen",
+    ] {
+        assert_eq!(detect_installation(Path::new(path), None), Installation::Download, "{path}");
+    }
 }
 
 /// Under every name that a system might look for.

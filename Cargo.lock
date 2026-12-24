@@ -609,8 +609,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "ripen"
-version = "2.0.0"
+name = "ripencli"
+version = "2.1.0"
 dependencies = [
  "indexmap",
  "ink-tui-rs",

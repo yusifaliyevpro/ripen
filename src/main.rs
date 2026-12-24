@@ -1,9 +1,10 @@
 use std::env;
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use ink_tui::prelude::*;
 use ripen::colors;
-use ripen::detector::{detect_global_install_manager, get_project_info, has_package_json};
+use ripen::detector::{detect_installation, get_project_info, has_package_json};
 use ripen::ui::{App, Outcome};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -49,6 +50,8 @@ fn main() -> Result<ExitCode> {
     }
 
     let project = get_project_info(&cwd);
+    let cargo_home = env::var_os("CARGO_HOME").map(PathBuf::from);
+    let installation = detect_installation(&env::current_exe().unwrap_or_default(), cargo_home.as_deref());
     let label = if is_global { "global".to_owned() } else { project.name.clone() };
     let element = jsx! {
         <App
@@ -56,7 +59,7 @@ fn main() -> Result<ExitCode> {
             global={is_global}
             showAll={has("--all", "-a")}
             version={VERSION}
-            installManager={detect_global_install_manager()}
+            installation={installation}
         />
     };
     let options = RenderOptions {

@@ -53,11 +53,26 @@ bun add -g ripencli@latest
 npm downloads only the program for your system: Windows, macOS or Linux, on x64 or arm64. No install scripts run. On other
 systems, use `ripencli@1`.
 
-Without Node.js, it starts even faster. Download it from the
-[releases](https://github.com/yusifaliyevpro/ripen/releases), or build it with Rust:
+### Without Node.js
+
+This starts even faster. The scripts download the program from the
+[latest release](https://github.com/yusifaliyevpro/ripen/releases/latest), check it, and can be read there first.
 
 ```bash
-cargo install --git https://github.com/yusifaliyevpro/ripen ripen
+# macOS and Linux
+curl -fsSL https://github.com/yusifaliyevpro/ripen/releases/latest/download/install.sh | sh
+```
+
+```powershell
+# Windows
+irm https://github.com/yusifaliyevpro/ripen/releases/latest/download/install.ps1 | iex
+```
+
+Or with Rust:
+
+```bash
+cargo binstall ripencli   # downloads it, needs cargo-binstall
+cargo install ripencli    # builds it
 ```
 
 ## Usage
