@@ -1,5 +1,5 @@
 [package]
-name = "ripen"
+name = "ripencli"
 description = "Interactive dependency updater for npm, pnpm, yarn, and bun"
 version = "2.0.0"
 edition = "2024"
@@ -7,7 +7,34 @@ rust-version = "1.89"
 license = "LGPL-2.1-or-later"
 repository = "https://github.com/yusifaliyevpro/ripen"
 homepage = "https://ripencli.vercel.app"
-publish = false
+readme = "README.md"
+keywords = ["npm", "pnpm", "dependencies", "update", "tui"]
+categories = ["command-line-utilities", "development-tools"]
+include = ["/src", "/README.md", "/LICENSE"]
+
+[lib]
+name = "ripen"
+
+[[bin]]
+name = "ripen"
+path = "src/main.rs"
+
+# `cargo binstall ripencli` downloads the programs from the GitHub releases instead of building them.
+[package.metadata.binstall]
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides]
+x86_64-pc-windows-msvc.pkg-url = "{ repo }/releases/download/v{ version }/ripen-win32-x64.zip"
+x86_64-pc-windows-msvc.pkg-fmt = "zip"
+aarch64-pc-windows-msvc.pkg-url = "{ repo }/releases/download/v{ version }/ripen-win32-arm64.zip"
+aarch64-pc-windows-msvc.pkg-fmt = "zip"
+x86_64-apple-darwin.pkg-url = "{ repo }/releases/download/v{ version }/ripen-darwin-x64.tar.gz"
+aarch64-apple-darwin.pkg-url = "{ repo }/releases/download/v{ version }/ripen-darwin-arm64.tar.gz"
+x86_64-unknown-linux-musl.pkg-url = "{ repo }/releases/download/v{ version }/ripen-linux-x64.tar.gz"
+aarch64-unknown-linux-musl.pkg-url = "{ repo }/releases/download/v{ version }/ripen-linux-arm64.tar.gz"
+x86_64-unknown-linux-gnu.pkg-url = "{ repo }/releases/download/v{ version }/ripen-linux-x64.tar.gz"
+aarch64-unknown-linux-gnu.pkg-url = "{ repo }/releases/download/v{ version }/ripen-linux-arm64.tar.gz"
 
 [lints.rust]
 unsafe_code = "forbid"

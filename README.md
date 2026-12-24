@@ -57,7 +57,7 @@ Without Node.js, it starts even faster. Download it from the
 [releases](https://github.com/yusifaliyevpro/ripen/releases), or build it with Rust:
 
 ```bash
-cargo install --git https://github.com/yusifaliyevpro/ripen ripen
+cargo install ripencli
 ```
 
 ## Usage
