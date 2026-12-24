@@ -98,9 +98,9 @@ all programs can be seen. Otherwise, people would install it without its program
   people run.
 - `cargo install ripencli` builds ripen, and `cargo binstall ripencli` downloads it from the GitHub release. The addresses are
   in `Cargo.toml`. The crate is called `ripencli` because `ripen` is taken.
-- `pnpm add -g ripen@gh-release:yusifaliyevpro/ripen` downloads ripen from the GitHub release. pnpm picks the file by its
-  name, so the names from `install/pack.sh` have to contain the system and the processor. `pnpm add -g crate:ripencli` works
-  as well, but builds it.
+- `pnpm add -g crate:ripencli` builds ripen, too.
+- `pnpm add -g ripen@gh-release:yusifaliyevpro/ripen` works, and the update prompt knows it, but the readme and the website
+  leave it out on purpose. Don't recommend it.
 - The update prompt has to suggest the way that ripen was installed. `detect_installation` decides by the folder it is in.
   A new way to install needs a case there, with the real path in the tests.
 

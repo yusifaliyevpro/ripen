@@ -6,8 +6,7 @@ import { CopyButton } from "./CopyButton";
 const releases = "https://github.com/yusifaliyevpro/ripen/releases/latest/download";
 const ways = [
   { label: "Cargo", command: "cargo install ripencli" },
-  { label: "pnpm crate", command: "pnpm add -g crate:ripencli" },
-  { label: "pnpm release", command: "pnpm add -g ripen@gh-release:yusifaliyevpro/ripen" },
+  { label: "pnpm", command: "pnpm add -g crate:ripencli" },
   { label: "curl", command: `curl -fsSL ${releases}/install.sh | sh` },
   { label: "PowerShell", command: `irm ${releases}/install.ps1 | iex` },
   { label: "npm", command: "pnpm add -g ripencli" },

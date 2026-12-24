@@ -19,14 +19,13 @@
 With [Rust](https://rustup.rs):
 
 ```bash
-cargo install ripencli                              # builds it in about a minute
+cargo install ripencli       # builds it in about a minute
 ```
 
-With pnpm 12.28 or newer:
+With pnpm 12.25 or newer:
 
 ```bash
-pnpm add -g crate:ripencli                          # builds it, and brings its own Rust, about 1 GB
-pnpm add -g ripen@gh-release:yusifaliyevpro/ripen   # downloads the finished program
+pnpm add -g crate:ripencli   # builds it, and brings its own Rust, about 1 GB
 ```
 
 With a script, which downloads the program from the
