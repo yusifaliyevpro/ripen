@@ -29,12 +29,30 @@ run. On other systems, install the last version that runs everywhere with `ripen
 
 ## Install Without Node.js
 
-ripen starts a little faster without Node.js. Download the program for your system from the
-[releases on GitHub](https://github.com/yusifaliyevpro/ripen/releases) and put it into a folder of your `PATH`, or build it
-yourself with [Rust](https://rustup.rs):
+ripen is a native program, and starts even faster without Node.js.
+
+On macOS and Linux:
 
 ```bash
-cargo install ripencli
+curl -fsSL https://github.com/yusifaliyevpro/ripen/releases/latest/download/install.sh | sh
+```
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://github.com/yusifaliyevpro/ripen/releases/latest/download/install.ps1 | iex
+```
+
+The scripts come from the [latest release on GitHub](https://github.com/yusifaliyevpro/ripen/releases/latest), where you can
+read them first. They download ripen for your system from the same place, compare its checksum, and put it into
+`~/.local/bin`, or `%LOCALAPPDATA%\Programs\ripen` on Windows. Set `RIPEN_INSTALL` to choose another folder, and
+`RIPEN_VERSION` for another version.
+
+With [Rust](https://rustup.rs), you can also use Cargo:
+
+```bash
+cargo binstall ripencli   # downloads it, needs cargo-binstall
+cargo install ripencli    # builds it
 ```
 
 ## Verify Installation
@@ -65,16 +83,17 @@ ripen -g
 
 ## Updating ripen
 
-ripen checks for updates automatically. When a new version is available, you'll see a notification in the UI. You can update it the same way you installed it:
+ripen checks for updates automatically. When there is a new version, it asks you at the next start, and copies the command that
+fits the way you installed it. With a package manager, you can also run:
 
 <PackageTabs
-  pnpm="pnpm update -g ripencli"
-  npm="npm update -g ripencli"
-  yarn="yarn global upgrade ripencli"
-  bun="bun update -g ripencli"
+  pnpm="pnpm add -g ripencli@latest"
+  npm="npm install -g ripencli@latest"
+  yarn="yarn global add ripencli@latest"
+  bun="bun add -g ripencli@latest"
 />
 
-Or let ripen update itself — it will prompt you when a newer version is detected.
+If you installed it with a script, run the same script again. It updates ripen where it is.
 
 ## Next Steps
 
