@@ -84,6 +84,9 @@ A package's document on npm can be 40 MB of JSON, and ripen needs three short st
 `2.0.0-win32-x64`, and optional dependencies of it, so package managers download only the one for the system. That way, npm's
 trusted publishing has to be set up only once. No install scripts: npm 12 and pnpm block them.
 
+npm shows new versions one by one, minutes after accepting them. `npm/publish.mjs` therefore publishes `ripencli` only when
+all programs can be seen. Otherwise, people would install it without its program.
+
 `npm/targets.mjs` lists the systems. A new one has to be added there and in the matrix of `ci.yml`.
 
 ## Releases

@@ -155,6 +155,7 @@ jobs:
           name: ${{ matrix.system }}
           path: program
           if-no-files-found: error
+          retention-days: 7
 
   install:
     name: Install from npm (${{ matrix.os }})
