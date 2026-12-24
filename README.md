@@ -14,30 +14,6 @@
 
 ![ripen banner](https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/docs/public/og.svg)
 
-## Now in Rust
-
-Version 2 is the same ripen, rewritten in Rust: same screens, keys, options and settings. It shows up twice as fast, and four
-times as fast without Node.js.
-
-<p>
-  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/assets/compare.svg" alt="ripen 2 compared with ripen 1.6.0">
-</p>
-
-## Features
-
-- **Security first** — ripen never executes commands. Everything goes to your clipboard; you review and run it yourself
-- **Interactive TUI** — navigate packages with arrow keys, select with space
-- **Publish age** — shows how long ago the latest version was published (yellow if < 1 day, useful for spotting freshly published packages before trusting them)
-- **Version picker** — choose any specific version from the npm registry, not just latest
-- **Changelog viewer** — see GitHub release notes before you update
-- **npm, pnpm, yarn & bun** — auto-detects your package manager
-- **Global packages** — check global installs across all\* package managers
-- **Show all packages** — `ripen --all` lists every dependency, not just outdated ones (great for checking changelogs or downgrading)
-- **Self-update** — notifies you when a new version of ripen is available
-- **Major bump warnings** — highlights potentially breaking updates
-- **Scope grouping** — optionally group scoped packages (e.g. `@heroui/*`) together
-- **Frequency sorting** — packages you update often can be surfaced to the top
-
 ## Install
 
 ```bash
@@ -84,6 +60,30 @@ Or with Rust:
 cargo binstall ripencli   # downloads it, needs cargo-binstall
 cargo install ripencli    # builds it
 ```
+
+## Now in Rust
+
+Version 2 is the same ripen, rewritten in Rust: same screens, keys, options and settings. It shows up twice as fast, and four
+times as fast without Node.js.
+
+<p>
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/assets/compare.svg" alt="ripen 2 compared with ripen 1.6.0">
+</p>
+
+## Features
+
+- **Security first** — ripen never executes commands. Everything goes to your clipboard; you review and run it yourself
+- **Interactive TUI** — navigate packages with arrow keys, select with space
+- **Publish age** — shows how long ago the latest version was published (yellow if < 1 day, useful for spotting freshly published packages before trusting them)
+- **Version picker** — choose any specific version from the npm registry, not just latest
+- **Changelog viewer** — see GitHub release notes before you update
+- **npm, pnpm, yarn & bun** — auto-detects your package manager
+- **Global packages** — check global installs across all\* package managers
+- **Show all packages** — `ripen --all` lists every dependency, not just outdated ones (great for checking changelogs or downgrading)
+- **Self-update** — notifies you when a new version of ripen is available
+- **Major bump warnings** — highlights potentially breaking updates
+- **Scope grouping** — optionally group scoped packages (e.g. `@heroui/*`) together
+- **Frequency sorting** — packages you update often can be surfaced to the top
 
 ## Usage
 
