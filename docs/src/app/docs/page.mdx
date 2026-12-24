@@ -1,5 +1,3 @@
-import { PackageTabs } from "@/components/PackageTabs";
-
 export const metadata = {
   title: "Documentation",
   description: "Learn how to use ripen to manage your project dependencies interactively.",
@@ -11,14 +9,11 @@ export const metadata = {
 
 ## Quick Start
 
-Install ripen globally:
+Install ripen with Cargo, or in [one of the other ways](/docs/installation):
 
-<PackageTabs
-  pnpm="pnpm add -g ripencli"
-  npm="npm install -g ripencli"
-  yarn="yarn global add ripencli"
-  bun="bun add -g ripencli"
-/>
+```bash
+cargo install ripencli
+```
 
 Then run it in any project directory:
 

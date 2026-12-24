@@ -108,13 +108,8 @@ fn knows_the_other_ways_of_pnpm() {
 fn knows_that_cargo_installed_ripen() {
     let home = TempDir::new();
     let program = home.path().join("bin").join("ripen");
-    assert_eq!(detect_installation(&program, Some(home.path())), Installation::Cargo { has_binstall: false });
-    assert_eq!(
-        detect_installation(Path::new("/home/me/.cargo/bin/ripen"), None),
-        Installation::Cargo { has_binstall: false }
-    );
-    home.write(&format!("bin/cargo-binstall{}", env::consts::EXE_SUFFIX), "");
-    assert_eq!(detect_installation(&program, Some(home.path())), Installation::Cargo { has_binstall: true });
+    assert_eq!(detect_installation(&program, Some(home.path())), Installation::Cargo);
+    assert_eq!(detect_installation(Path::new("/home/me/.cargo/bin/ripen"), None), Installation::Cargo);
 }
 
 #[test]

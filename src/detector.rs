@@ -53,8 +53,7 @@ pub fn detect_installation(program: &Path, cargo_home: Option<&Path>) -> Install
     }
     let directory = program.parent().unwrap_or(program);
     if is_in(&["/.cargo/bin/"]) || cargo_home.is_some_and(|home| directory == home.join("bin")) {
-        let binstall = directory.join(format!("cargo-binstall{}", env::consts::EXE_SUFFIX));
-        return Installation::Cargo { has_binstall: binstall.is_file() };
+        return Installation::Cargo;
     }
     Installation::Download
 }

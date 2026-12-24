@@ -16,23 +16,20 @@
 
 ## Install
 
+With [Rust](https://rustup.rs):
+
 ```bash
-npm install -g ripencli@latest
-# or
-pnpm add -g ripencli@latest
-# or
-yarn global add ripencli@latest
-# or
-bun add -g ripencli@latest
+cargo install ripencli       # builds it in about a minute
 ```
 
-npm downloads only the program for your system: Windows, macOS or Linux, on x64 or arm64. No install scripts run. On other
-systems, use `ripencli@1`.
+With pnpm 12.25 or newer:
 
-### Without Node.js
+```bash
+pnpm add -g crate:ripencli   # builds it, and brings its own Rust, about 1 GB
+```
 
-This starts even faster. The scripts download the program from the
-[latest release](https://github.com/yusifaliyevpro/ripen/releases/latest), check it, and can be read there first.
+With a script, which downloads the program from the
+[latest release](https://github.com/yusifaliyevpro/ripen/releases/latest) and checks it:
 
 ```bash
 # macOS and Linux
@@ -44,30 +41,21 @@ curl -fsSL https://github.com/yusifaliyevpro/ripen/releases/latest/download/inst
 irm https://github.com/yusifaliyevpro/ripen/releases/latest/download/install.ps1 | iex
 ```
 
-Or with pnpm 12.28 or newer:
+From npm, with any package manager. This one starts through Node.js, which takes a moment longer:
 
 ```bash
-pnpm add -g ripen@gh-release:yusifaliyevpro/ripen   # downloads the finished program
-pnpm add -g crate:ripencli                          # builds it on your computer
+pnpm add -g ripencli
 ```
 
-Building takes a minute or two, and pnpm downloads its own Rust for it, about 1 GB. Use the first one unless you want to
-build ripen yourself.
-
-Or with Rust:
-
-```bash
-cargo binstall ripencli   # downloads it, needs cargo-binstall
-cargo install ripencli    # builds it
-```
+There are programs for Windows, macOS and Linux, on x64 and arm64. On other systems, use `ripencli@1` from npm.
 
 ## Now in Rust
 
-Version 2 is the same ripen, rewritten in Rust: same screens, keys, options and settings. It shows up twice as fast, and four
-times as fast without Node.js.
+Version 2 is the same ripen, rewritten in Rust: same screens, keys, options and settings. It opens four times as fast, and needs
+an eighth of the memory. From npm, where it starts through Node.js, it is still twice as fast as before.
 
 <p>
-  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/assets/compare.svg" alt="ripen 2 compared with ripen 1.6.0">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/assets/compare.svg" alt="ripen 2.1.1 opens in 62 ms instead of 250 ms, and needs 14 MB of memory instead of 111 MB">
 </p>
 
 ## Features

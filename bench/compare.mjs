@@ -70,6 +70,8 @@ async function scan(name) {
   const [file, args] = programs[name];
   let output = "";
   let onData = ignore;
+  // Or older versions open with the question about an update.
+  rmSync(join(home, ".config/ripen/update-check.json"), { force: true });
   const start = performance.now();
   const terminal = pty.spawn(file, args.concat("-a"), { cols: 100, rows: 30, cwd: project, env });
   const exited = new Promise((done) => terminal.onExit(done));
@@ -134,7 +136,8 @@ try {
   };
   const table = Object.fromEntries(metrics.map(row));
   console.table(table);
-  writeFileSync(join(root, "bench/results.json"), `${JSON.stringify(table, null, 2)}\n`);
+  const version = spawnSync(binary, ["--version"], { encoding: "utf8" }).stdout.trim();
+  writeFileSync(join(root, "bench/results.json"), `${JSON.stringify({ version, ...table }, null, 2)}\n`);
   for (const metric of ["first screen (ms)", "list with live data (ms)", "key to screen (ms)"]) {
     const ranges = Object.entries(results).map(([name, result]) => `${name} ${range(result[metric])}`);
     console.log(`${metric}: ${ranges.join(", ")}`);

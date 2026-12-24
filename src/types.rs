@@ -31,10 +31,8 @@ impl PackageManager {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Installation {
     PackageManager(PackageManager),
-    Cargo {
-        /// `cargo binstall` downloads ripen instead of building it.
-        has_binstall: bool,
-    },
+    /// `cargo install ripencli`.
+    Cargo,
     /// `pnpm add -g ripen@gh-release:…`, which downloads it from the GitHub release.
     PnpmRelease,
     /// `pnpm add -g crate:ripencli`, which builds it.

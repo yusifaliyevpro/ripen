@@ -48,17 +48,15 @@ jobs:
     if: needs.version.outputs.publish == 'true'
     uses: ./.github/workflows/ci.yml
 
-  publish:
-    name: Publish v${{ needs.version.outputs.version }}
+  # The three don't wait for each other. npm takes minutes until it shows new versions.
+  npm:
+    name: Publish to npm
     needs: [version, ci]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
-      contents: write
+      contents: read
       id-token: write
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
-      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -82,31 +80,14 @@ jobs:
       - name: Build the npm packages
         run: node npm/build.mjs programs
 
-      - name: Publish to npm
+      - name: Publish
         run: node npm/publish.mjs "$TAG"
-
-      - name: Download the packed release
-        uses: actions/download-artifact@v8
-        with:
-          name: release
-          path: release
-
-      - name: Create the tag and the GitHub release
-        run: |
-          gh release create "v$VERSION" release/* --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes \
-            $([ "$TAG" = latest ] && echo --latest || echo --prerelease)
         env:
-          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
 
-      - name: Revalidate docs changelog
-        run: |
-          curl -fsSL -X POST "https://ripencli.vercel.app/api/revalidate-changelog" \
-            -H "x-webhook-secret: ${{ secrets.CHANGELOG_REVALIDATE_SECRET }}"
-
-  # After the GitHub release, because `cargo binstall` downloads the programs from there.
   crates:
     name: Publish to crates.io
-    needs: publish
+    needs: [version, ci]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: crates-io
@@ -128,3 +109,35 @@ jobs:
         run: cargo publish --locked
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  github:
+    name: Create the GitHub release
+    needs: [version, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the packed release
+        uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+
+      - name: Create the tag and the release
+        run: |
+          gh release create "v$VERSION" release/* --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes \
+            $([ "$TAG" = latest ] && echo --latest || echo --prerelease)
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Revalidate docs changelog
+        run: |
+          curl -fsSL -X POST "https://ripencli.vercel.app/api/revalidate-changelog" \
+            -H "x-webhook-secret: ${{ secrets.CHANGELOG_REVALIDATE_SECRET }}"
