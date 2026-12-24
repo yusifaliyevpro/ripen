@@ -1,14 +1,24 @@
-import { exec, execSync } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 
-/** Open a URL in the user's default browser (cross-platform). */
-export function openInBrowser(url: string) {
-  const cmd =
-    process.platform === "win32"
-      ? `start "" "${url}"`
-      : process.platform === "darwin"
-        ? `open "${url}"`
-        : `xdg-open "${url}"`;
-  exec(cmd);
+/** Open an http(s) URL in the default browser. Never goes through a shell: URLs come from untrusted package metadata. */
+export function openInBrowser(url: string): void {
+  const parsed = URL.parse(url);
+  if (parsed?.protocol !== "https:" && parsed?.protocol !== "http:") return;
+
+  const [command, args] = browserOpener();
+  const child = spawn(command, [...args, parsed.href], { stdio: "ignore" });
+  // Without a listener, a missing opener (e.g. no xdg-open) would crash the app.
+  child.on("error", () => {});
+  child.unref();
+}
+
+function browserOpener(): [command: string, args: string[]] {
+  if (process.platform === "win32") {
+    // Absolute path: Windows would otherwise look for rundll32.exe in the project directory first.
+    const systemRoot = process.env.SystemRoot ?? "C:\\Windows";
+    return [`${systemRoot}\\System32\\rundll32.exe`, ["url.dll,FileProtocolHandler"]];
+  }
+  return [process.platform === "darwin" ? "open" : "xdg-open", []];
 }
 
 /** Copy text to the system clipboard (best-effort, silently fails if unavailable). */

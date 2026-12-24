@@ -1,10 +1,12 @@
-import { execSync } from "node:child_process";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { copyToClipboard, formatAge } from "../src/lib/utils";
+import type * as ChildProcessModule from "node:child_process";
+import { type ChildProcess, exec, execSync, spawn } from "node:child_process";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { copyToClipboard, formatAge, openInBrowser } from "../src/lib/utils";
 
 vi.mock("node:child_process", () => ({
   exec: vi.fn<() => void>(),
   execSync: vi.fn<() => Buffer>(),
+  spawn: vi.fn<() => ChildProcess>(),
 }));
 
 describe("formatAge", () => {
@@ -82,6 +84,71 @@ describe("formatAge", () => {
 function setPlatform(value: NodeJS.Platform): void {
   Object.defineProperty(process, "platform", { value, configurable: true });
 }
+
+describe("openInBrowser", async () => {
+  // An unspawned instance: a real EventEmitter that starts no process.
+  const { ChildProcess: RealChildProcess } = await vi.importActual<typeof ChildProcessModule>("node:child_process");
+  const spawnMock = vi.mocked(spawn);
+  const original = process.platform;
+  let child: ChildProcess;
+
+  beforeEach(() => {
+    child = new RealChildProcess();
+    spawnMock.mockReset().mockReturnValue(child);
+    vi.mocked(exec).mockClear();
+    vi.stubEnv("SystemRoot", "C:\\Windows");
+  });
+
+  afterEach(() => {
+    setPlatform(original);
+    vi.unstubAllEnvs();
+  });
+
+  const openers: [NodeJS.Platform, string, string[]][] = [
+    ["win32", "C:\\Windows\\System32\\rundll32.exe", ["url.dll,FileProtocolHandler"]],
+    ["darwin", "open", []],
+    ["linux", "xdg-open", []],
+  ];
+
+  it.each(openers)("passes the URL as a single argument without a shell on %s", (platform, command, args) => {
+    setPlatform(platform);
+    openInBrowser("https://github.com/o/r/releases?a=1&b=2#top");
+    expect(exec).not.toHaveBeenCalled();
+    expect(spawnMock).toHaveBeenCalledExactlyOnceWith(
+      command,
+      [...args, "https://github.com/o/r/releases?a=1&b=2#top"],
+      { stdio: "ignore" },
+    );
+  });
+
+  it.each(openers)("does not let a crafted URL inject a command on %s", (platform, command, args) => {
+    setPlatform(platform);
+    openInBrowser('https://github.com/a/b"&echo INJECTED&"/releases');
+    expect(exec).not.toHaveBeenCalled();
+    expect(spawnMock).toHaveBeenCalledExactlyOnceWith(
+      command,
+      [...args, "https://github.com/a/b%22&echo%20INJECTED&%22/releases"],
+      { stdio: "ignore" },
+    );
+  });
+
+  it.each(["file:///C:/Windows/System32/calc.exe", "javascript:alert(1)", "--help", "calc.exe", ""])(
+    "ignores the non-http(s) URL %j",
+    (url) => {
+      openInBrowser(url);
+      expect(exec).not.toHaveBeenCalled();
+      expect(spawnMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("does not crash when the opener is missing", () => {
+    setPlatform("linux");
+    openInBrowser("https://github.com/o/r");
+    expect(spawnMock).toHaveBeenCalledOnce();
+    // EventEmitter throws on an "error" event that has no listener.
+    expect(() => child.emit("error", new Error("spawn xdg-open ENOENT"))).not.toThrow();
+  });
+});
 
 describe("copyToClipboard", () => {
   const execSyncMock = vi.mocked(execSync);

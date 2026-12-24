@@ -267,7 +267,7 @@ export async function fetchPublishedAt(packageName: string, version: string): Pr
 /** Extract "owner/repo" from npm package data (string or object repository field). */
 function extractGitHubRepo(data: { repository?: NpmRepository }): string | null {
   const repoUrl: string = typeof data.repository === "string" ? data.repository : (data.repository?.url ?? "");
-  const match = repoUrl.match(/github\.com[/:]([^/]+\/[^/]+)/);
+  const match = repoUrl.match(/github\.com[/:]([\w.-]+\/[\w.-]+)/);
   if (!match) return null;
   return match[1].replace(/\.git$/, "");
 }
