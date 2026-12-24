@@ -106,10 +106,17 @@ all programs can be seen. Otherwise, people would install it without its program
 
 ## Releases
 
-Raise `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and open a pull request. When it is merged,
-`publish.yml` runs CI, and then does three things at the same time: it publishes the programs that CI built and tested to npm,
-creates the tag and the GitHub release with downloads, and publishes to crates.io. If one of them fails, repeat the failed
-job of that run. A new run would see the tag and do nothing. Versions such as `2.1.0-rc.0` go to `ripencli@next`, and users aren't asked to update to them.
+Raise `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and open a pull request. When it is merged and
+CI passed, `publish.yml` does three things at the same time: it publishes the programs that CI built and tested to npm, creates
+the tag and the GitHub release with downloads, and publishes to crates.io. If one of them fails, repeat the failed job of that
+run. Versions such as `2.1.0-rc.0` go to `ripencli@next`, and users aren't asked to update to them.
+
+- CI runs once for each merge. Its last job starts `publish.yml` if the version is new, which checks that this CI run passed
+  for this very commit. `workflow_run` would be simpler, but crates.io doesn't trust it.
+- Nothing is published before the environment `crates-io` is approved on GitHub.
+- Actions are pinned to exact commits, with the version behind them. Change both together.
+- After a merge, the programs are built without a cache, because they may be released.
+- Releases on GitHub are immutable. Files can't be added or replaced afterwards.
 
 The release notes are generated from the pull requests, so give them titles that read well there. There is no changelog
 file. The changelog page of the website shows the GitHub releases.
