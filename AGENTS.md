@@ -80,7 +80,7 @@ cli.tsx  →  detector.ts  →  fetcher.ts  →  app.tsx  →  build-commands.ts
 5. **`src/registry.ts`** — Fetches version lists from the npm registry and GitHub Releases API for changelogs. Pre-release versions are filtered out unless they carry a dist-tag.
 6. **`src/config.ts`** — Persists settings (`config.json`), update-frequency tracking (`frequency.json`), and the self-update cache (`update-check.json`) under `~/.config/ripen/`. The self-update cache holds the latest ripen version seen on npm; a fire-and-forget check refreshes it each run so startup never blocks on the network.
 7. **`src/lib/versions.ts`** — Semver parsing, version comparison, range prefix parsing (`^`, `~`, etc.).
-8. **`src/lib/utils.ts`** — Cross-platform browser opener (Windows: `start`, macOS: `open`, Linux: `xdg-open`).
+8. **`src/lib/utils.ts`** — Cross-platform browser opener, spawned without a shell and only for http(s) URLs (Windows: `rundll32`, macOS: `open`, Linux: `xdg-open`).
 9. **`src/types.ts`** — All shared TypeScript types: `PackageManager`, `ProjectInfo`, `OutdatedPackage`, `RipenConfig`, `Screen`, `RegistryVersion`.
 
 ### UI / screen state machine

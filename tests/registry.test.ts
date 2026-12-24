@@ -173,6 +173,22 @@ describe("fetchRepoUrl", () => {
     expect(await fetchRepoUrl("next")).toBe("https://github.com/vercel/next.js");
   });
 
+  it.each([
+    ['https://github.com/a/b"&echo INJECTED&"', "https://github.com/a/b"],
+    ["https://github.com/a/b$(id)", "https://github.com/a/b"],
+    ["https://github.com/a/b`id`", "https://github.com/a/b"],
+    ["git+https://github.com/my-org/my_repo.js.git#main", "https://github.com/my-org/my_repo.js"],
+    ["git@github.com:owner/repo.git", "https://github.com/owner/repo"],
+  ])("keeps only characters GitHub allows in %s", async (repository, expected) => {
+    mockFetch(() => json({ version: "1.0.0", repository }));
+    expect(await fetchRepoUrl("pkg")).toBe(expected);
+  });
+
+  it("returns '' when the owner has characters GitHub does not allow", async () => {
+    mockFetch(() => json({ version: "1.0.0", repository: 'https://github.com/a"&calc&"/b' }));
+    expect(await fetchRepoUrl("pkg")).toBe("");
+  });
+
   it("returns '' when there is no repository", async () => {
     mockFetch(() => json({ version: "1.0.0" }));
     expect(await fetchRepoUrl("no-repo")).toBe("");
