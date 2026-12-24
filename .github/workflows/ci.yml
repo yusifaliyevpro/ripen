@@ -155,9 +155,10 @@ jobs:
           name: ${{ matrix.system }}
           path: program
           if-no-files-found: error
+          retention-days: 7
 
   install:
-    name: Install from npm (${{ matrix.os }})
+    name: Try the npm packages (${{ matrix.os }})
     needs: build
     strategy:
       fail-fast: false
@@ -190,5 +191,5 @@ jobs:
       - name: Build the npm packages
         run: node npm/build.mjs programs
 
-      - name: Install them with npm, pnpm, yarn and bun
+      - name: Install them from a local registry with npm, pnpm, yarn and bun
         run: node npm/test.mjs

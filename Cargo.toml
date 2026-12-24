@@ -1,7 +1,7 @@
 [package]
 name = "ripen"
 description = "Interactive dependency updater for npm, pnpm, yarn, and bun"
-version = "2.0.0-rc.0"
+version = "2.0.0"
 edition = "2024"
 rust-version = "1.89"
 license = "LGPL-2.1-or-later"
