@@ -100,6 +100,30 @@ Press `s` to open the settings screen. Settings are persisted at `~/.config/ripe
 
 When using `ripen -g`, all available package managers (npm, pnpm, yarn) (except bun) are checked in parallel so you see every global package in one place. Bun is not included in global checking because it doesn't provide a JSON output for its outdated command.
 
+## The Rust version
+
+ripen also exists as a native program, in [`rust/`](https://github.com/yusifaliyevpro/ripen/tree/main/rust). It is the same
+app: same screens, keys, options and settings, and the same tests. It starts at once and doesn't need Node.js.
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/rust/assets/compare-dark.svg">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/rust/assets/compare-light.svg" alt="ripen in Rust starts several times faster and needs an eighth of the memory">
+</picture>
+</p>
+
+```bash
+cargo install --git https://github.com/yusifaliyevpro/ripen ripen
+```
+
+Both versions share `~/.config/ripen`, so you can switch at any time. The one on npm stays the main version, and it is
+smaller to download: 217 KB instead of 901 KB, compressed.
+
+The user interface runs on [`ink-tui-rs`](https://github.com/yusifaliyevpro/ink-tui-rs), a port of
+[Ink](https://github.com/vadimdemedes/ink) that was made for this. Most of the Rust version was rewritten from TypeScript by
+Claude Opus 5.6, in its High and Extra High modes, and directed by me. Its tests compare 45 screens with those of the
+TypeScript version, down to the colors.
+
 ## License
 
 LGPL-2.1-or-later © [Yusif Aliyev](https://yusifaliyevpro.com)

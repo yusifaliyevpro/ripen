@@ -52,6 +52,19 @@ from silently coming back. For terminal-height / layout behavior, control the vi
 ink's `useWindowSize` (see `tests/ui/package-list-layout.test.tsx`) rather than mocking
 `terminal-size`, which pnpm resolves to ink's own copy.
 
+### The Rust version
+
+`rust/` holds the same app in Rust, on [`ink-tui-rs`](https://github.com/yusifaliyevpro/ink-tui-rs). It isn't part of the
+npm package. After changing something in `src/` that users can see, make the same change there:
+
+```bash
+node rust/oracle/record.mjs              # record the screens of the TypeScript version again
+cargo test --manifest-path rust/Cargo.toml    # shows what the Rust version is missing
+```
+
+See [rust/README.md](rust/README.md) for how it works and how it is measured. CI runs its tests on Linux, macOS and
+Windows.
+
 ## Releases
 
 Releases are fully automated — there is **no changelog file to maintain**.

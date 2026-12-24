@@ -1,0 +1,34 @@
+{
+  "size (KB)": {
+    "typescript": 932.8,
+    "rust": 1678.5
+  },
+  "size, gzip (KB)": {
+    "typescript": 216.8,
+    "rust": 901
+  },
+  "ripen --version (ms)": {
+    "typescript": 158,
+    "rust": 10.5
+  },
+  "first screen (ms)": {
+    "typescript": 250.4,
+    "rust": 62.4
+  },
+  "list with live data (ms)": {
+    "typescript": 405.7,
+    "rust": 172.8
+  },
+  "key to screen (ms)": {
+    "typescript": 16.3,
+    "rust": 1.9
+  },
+  "peak memory (MB)": {
+    "typescript": 113.1,
+    "rust": 13.9
+  },
+  "processor time (ms)": {
+    "typescript": 703.1,
+    "rust": 125
+  }
+}
