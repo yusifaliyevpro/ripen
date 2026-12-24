@@ -35,6 +35,10 @@ pub enum Installation {
         /// `cargo binstall` downloads ripen instead of building it.
         has_binstall: bool,
     },
+    /// `pnpm add -g ripen@gh-release:…`, which downloads it from the GitHub release.
+    PnpmRelease,
+    /// `pnpm add -g crate:ripencli`, which builds it.
+    PnpmCrate,
     /// With the install script, or by hand.
     Download,
 }

@@ -68,6 +68,12 @@ curl -fsSL https://github.com/yusifaliyevpro/ripen/releases/latest/download/inst
 irm https://github.com/yusifaliyevpro/ripen/releases/latest/download/install.ps1 | iex
 ```
 
+Or with pnpm 12.27 or newer, which can download programs from GitHub releases:
+
+```bash
+pnpm add -g ripen@gh-release:yusifaliyevpro/ripen
+```
+
 Or with Rust:
 
 ```bash

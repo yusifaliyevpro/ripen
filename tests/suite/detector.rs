@@ -84,6 +84,27 @@ fn knows_which_package_manager_installed_ripen() {
 }
 
 #[test]
+fn knows_the_other_ways_of_pnpm() {
+    for (path, installation) in [
+        // pnpm add -g ripen@gh-release:yusifaliyevpro/ripen
+        (
+            "C:/Users/me/AppData/Local/pnpm/global/v11/6e30/node_modules/.pnpm-tools/ripen/ripen.exe",
+            Installation::PnpmRelease,
+        ),
+        ("D:/tools/global/v11/6e30/node_modules/.pnpm-tools/ripen/ripen.exe", Installation::PnpmRelease),
+        (
+            "/home/me/.local/share/pnpm/store/v11/links/@/ripen/2.0.0/f3dc/node_modules/ripen/ripen",
+            Installation::PnpmRelease,
+        ),
+        // pnpm add -g crate:ripencli
+        ("C:/Users/me/AppData/Local/pnpm/global/v11/crate-ripencli/bin/ripen.exe", Installation::PnpmCrate),
+        ("/opt/tools/global/v11/828c-18f435250e1343e8-0/bin/ripen", Installation::PnpmCrate),
+    ] {
+        assert_eq!(detect_installation(Path::new(path), None), installation, "{path}");
+    }
+}
+
+#[test]
 fn knows_that_cargo_installed_ripen() {
     let home = TempDir::new();
     let program = home.path().join("bin").join("ripen");
@@ -103,6 +124,7 @@ fn everything_else_was_downloaded() {
         "/home/me/.local/bin/ripen",
         "/home/yarn/bin/ripen",
         "/home/me/pnpm/ripen",
+        "/srv/global/vault/bin/ripen",
     ] {
         assert_eq!(detect_installation(Path::new(path), None), Installation::Download, "{path}");
     }
