@@ -4,22 +4,24 @@ import { dirname } from "node:path";
 
 export const themes = {
   light: {
-    card: "#ffffff",
-    border: "#d0d7de",
+    base: "#ffffff",
+    border: "#d8dee4",
+    line: "#e4e8ec",
     text: "#1f2328",
-    soft: "#59636e",
-    track: "#eff1f3",
-    bar: "#8b8f97",
-    accent: "#e0521f",
+    soft: "#57606a",
+    track: "#eef1f4",
+    bar: "#aeb6bf",
+    glow: 0.1,
   },
   dark: {
-    card: "#161b22",
-    border: "#30363d",
+    base: "#0d1117",
+    border: "#2b323b",
+    line: "#262d36",
     text: "#f0f6fc",
-    soft: "#9198a1",
-    track: "#21262d",
-    bar: "#8b8f97",
-    accent: "#e0521f",
+    soft: "#a9b3be",
+    track: "#1b222b",
+    bar: "#5b6672",
+    glow: 0.22,
   },
 };
 const FONT = `-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif`;
@@ -51,79 +53,80 @@ export const pixels = (rows, size, left, top, color) => {
 const text = (x, y, content, { size = 13, fill, weight = 400, anchor = "start" }) =>
   `<text x="${round(x)}" y="${round(y)}" font-family="${FONT}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${escape(content)}</text>`;
 
-const card = (theme, width, height) =>
-  `<rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="10" fill="${theme.card}" stroke="${theme.border}"/>`;
+/** The background: the page's own color, with a soft light in the colors of the project. */
+const card = (theme, width, height, colors) => `<defs>
+${colors.map((color, index) => `<radialGradient id="g${index}" cx="${colors.length === 1 ? 50 : (index / (colors.length - 1)) * 100}%" cy="0%" r="75%"><stop offset="0" stop-color="${color}" stop-opacity="${theme.glow}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`).join("\n")}
+</defs>
+<rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="14" fill="${theme.base}" stroke="${theme.border}"/>
+${colors.map((_color, index) => `<rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="14" fill="url(#g${index})"/>`).join("\n")}`;
 
 /**
- * Horizontal bars. Each group measures one thing on a scale of its own.
- * `groups: [{ title, note, bars: [{ name, value, label, isOurs }] }]`
+ * One panel for each thing that is measured, side by side. The result is a big number, and each bar has its name and
+ * value above it. `panels: [{ title, result, word, bars: [{ name, value, label, isOurs }] }]`
  */
-export const barChart = (theme, { title, subtitle, caption, groups, width = 760, names = 150 }) => {
-  const [pad, row, bar] = [24, 26, 14];
-  const parts = [];
-  let y = pad + 14;
-  parts.push(text(pad, y, title, { size: 16, weight: 600, fill: theme.text }));
-  if (subtitle) parts.push(text(pad, (y += 20), subtitle, { fill: theme.soft }));
-  y += 14;
-  for (const { title: heading, note, bars } of groups) {
-    y += 22;
-    parts.push(text(pad, y, heading, { weight: 600, fill: theme.text }));
-    if (note) parts.push(text(width - pad, y, note, { fill: theme.accent, weight: 600, anchor: "end" }));
-    y += 10;
-    const most = Math.max(...bars.map(({ value }) => value));
-    const [start, room] = [pad + names, width - pad * 2 - names - 74];
-    for (const { name, value, label, isOurs } of bars) {
-      const length = Math.max((value / most) * room, 3);
-      const middle = y + row / 2;
-      const style = { fill: isOurs ? theme.text : theme.soft, weight: isOurs ? 600 : 400 };
-      parts.push(text(pad, middle + 4.5, name, style));
-      const radius = Math.min(4, length / 2);
+export const panels = (theme, { panels: all, caption, accent, glow, width = 840 }) => {
+  const [pad, gap, top] = [32, 56, 44];
+  const room = (width - pad * 2 - gap * (all.length - 1)) / all.length;
+  const row = 48;
+  const start = top + 86;
+  const most = Math.max(...all.map(({ bars }) => bars.length));
+  const bottom = start + most * row;
+  const height = Math.round(bottom + 44);
+  const parts = [card(theme, width, height, glow)];
+  for (const [index, { title, result, word, bars }] of all.entries()) {
+    const left = pad + index * (room + gap);
+    if (index > 0)
       parts.push(
-        `<path fill="${isOurs ? theme.accent : theme.bar}" d="M${start} ${middle - bar / 2}h${round(length - radius)}a${radius} ${radius} 0 0 1 ${radius} ${radius}v${bar - radius * 2}a${radius} ${radius} 0 0 1 -${radius} ${radius}h-${round(length - radius)}z"/>`,
+        `<path d="M${round(left - gap / 2)} ${top - 14}V${bottom - 8}" stroke="${theme.line}" stroke-width="1.5"/>`,
       );
-      parts.push(text(start + length + 8, middle + 4.5, label, { ...style, fill: isOurs ? theme.text : theme.soft }));
-      y += row;
+    parts.push(text(left, top, title, { size: 17, weight: 600, fill: theme.text }));
+    parts.push(
+      `<text x="${round(left)}" y="${top + 46}" font-family="${FONT}" font-weight="800" font-size="42" letter-spacing="-1" fill="${accent}">${escape(result)}<tspan font-size="18" font-weight="600" letter-spacing="0" dx="8">${escape(word)}</tspan></text>`,
+    );
+    const longest = Math.max(...bars.map(({ value }) => value));
+    for (const [line, { name, value, label, isOurs }] of bars.entries()) {
+      const y = start + line * row;
+      const style = { size: 15.5, weight: isOurs ? 700 : 500, fill: isOurs ? theme.text : theme.soft };
+      parts.push(text(left, y, name, style), text(left + room, y, label, { ...style, anchor: "end" }));
+      const bar = (length, fill) =>
+        `<rect x="${round(left)}" y="${y + 9}" width="${round(length)}" height="12" rx="6" fill="${fill}"/>`;
+      parts.push(bar(room, theme.track), bar(Math.max((value / longest) * room, 12), isOurs ? accent : theme.bar));
     }
   }
-  if (caption) parts.push(text(pad, (y += 26), caption, { size: 12, fill: theme.soft }));
-  const height = Math.round(y + pad - 4);
-  return svg(
-    width,
-    height,
-    `${title}. ${groups.map((g) => `${g.title}: ${g.bars.map((b) => `${b.name} ${b.label}`).join(", ")}`).join(". ")}`,
-    [card(theme, width, height), ...parts].join("\n"),
-  );
+  parts.push(text(pad, bottom + 20, caption, { size: 13, fill: theme.soft }));
+  const label = all
+    .map(
+      ({ title, result, word, bars }) =>
+        `${title}: ${result} ${word} (${bars.map((b) => `${b.name} ${b.label}`).join(", ")})`,
+    )
+    .join(". ");
+  return svg(width, height, label, parts.join("\n"));
 };
 
 /** One small square for each test. Those after `done` are gray. */
-export const testChart = (theme, { title, subtitle, caption, total, done, colors, width = 760 }) => {
-  const [pad, rows] = [24, 14];
+export const testChart = (theme, { result, word, caption, total, done, colors, width = 840 }) => {
+  const [pad, rows, top] = [32, 14, 88];
   const columns = Math.ceil(total / rows);
   const step = (width - pad * 2) / columns;
-  const grid = Array.from({ length: rows }, (_row, y) =>
-    Array.from({ length: columns }, (_column, x) =>
-      x * rows + y < total ? (x * rows + y < done ? "X" : "o") : ".",
-    ).join(""),
-  );
   const paths = new Map();
-  for (const [y, row] of grid.entries()) {
-    for (const [x, character] of row.split("").entries()) {
-      if (character === ".") continue;
-      const fill = character === "o" ? theme.bar : colors[Math.floor((x / columns) * colors.length)];
-      const square = `M${round(pad + x * step)} ${round(76 + y * step)}h${round(step - 1.4)}v${round(step - 1.4)}h-${round(step - 1.4)}z`;
-      paths.set(fill, (paths.get(fill) ?? "") + square);
-    }
+  for (let index = 0; index < total; index++) {
+    const [x, y] = [Math.floor(index / rows), index % rows];
+    const fill = index < done ? colors[Math.floor((x / columns) * colors.length)] : theme.bar;
+    const side = round(step - 1.4);
+    paths.set(
+      fill,
+      `${paths.get(fill) ?? ""}M${round(pad + x * step)} ${round(top + y * step)}h${side}v${side}h-${side}z`,
+    );
   }
-  const bottom = 76 + rows * step;
+  const bottom = top + rows * step;
   const height = Math.round(bottom + 42);
   const parts = [
-    card(theme, width, height),
-    text(pad, pad + 14, title, { size: 16, weight: 600, fill: theme.text }),
-    text(pad, pad + 34, subtitle, { fill: theme.soft }),
+    card(theme, width, height, [colors[0], colors[7]]),
+    `<text x="${pad}" y="58" font-family="${FONT}" font-weight="800" font-size="42" letter-spacing="-1" fill="${theme.text}">${escape(result)}<tspan font-size="18" font-weight="600" letter-spacing="0" dx="10">${escape(word)}</tspan></text>`,
     ...[...paths].map(([fill, d]) => `<path fill="${fill}" d="${d}"/>`),
-    text(pad, bottom + 22, caption, { size: 12, fill: theme.soft }),
+    text(pad, bottom + 24, caption, { size: 13, fill: theme.soft }),
   ];
-  return svg(width, height, `${title}. ${subtitle}`, parts.join("\n"));
+  return svg(width, height, `${result} ${word}`, parts.join("\n"));
 };
 
 /** Write a drawing for each theme as `name-light.svg` and `name-dark.svg`. */
