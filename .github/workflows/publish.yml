@@ -1,11 +1,14 @@
 name: Release
 
-# Publishes to npm, GitHub and crates.io when the version in Cargo.toml has no tag yet, after everything in CI passed.
-# npm and crates.io trust this file by its name (Trusted Publishing in the settings there), so there is no token to keep.
+# Publishes to npm, GitHub and crates.io. The last job of CI starts this after a merge with a new version, when everything passed.
+# Nothing is published before the environment `crates-io` is approved on GitHub.
+# npm and crates.io trust this file by its name and that environment, so there is no token to keep.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      run:
+        description: The number of the CI run on main that tested this commit
+        required: true
 
 permissions:
   contents: read
@@ -16,66 +19,74 @@ concurrency:
 
 jobs:
   version:
-    name: Check the version
+    name: Check that CI passed
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
     outputs:
       version: ${{ steps.check.outputs.version }}
-      publish: ${{ steps.check.outputs.publish }}
       tag: ${{ steps.check.outputs.tag }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Check whether this version is new
+      - name: Check that this commit passed CI on main, and has a new version
         id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          case "$RUN" in *[!0-9]* | "") echo "::error::Not a number of a run: $RUN"; exit 1 ;; esac
+          # The last job of CI started this, so it takes some seconds until CI itself is done.
+          gh run watch "$RUN" --interval 5 >/dev/null
+          tested=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '[.path, .event, .head_branch, .head_sha, .conclusion] | join(" ")')
+          if [ "$tested" != ".github/workflows/ci.yml push main $GITHUB_SHA success" ]; then
+            echo "::error::Run $RUN is not a successful CI run of the current commit on main: $tested"
+            exit 1
+          fi
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --silent 2>/dev/null; then
+            echo "::error::v$version is published already."
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           # Users only get prereleases if they ask for ripencli@next.
           case "$version" in *-*) echo "tag=next" ;; *) echo "tag=latest" ;; esac >> "$GITHUB_OUTPUT"
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --silent 2>/dev/null; then
-            echo "v$version is published already."
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          fi
-
-  ci:
-    name: CI
-    needs: version
-    if: needs.version.outputs.publish == 'true'
-    uses: ./.github/workflows/ci.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
 
   # The three don't wait for each other. npm takes minutes until it shows new versions.
   npm:
     name: Publish to npm
-    needs: [version, ci]
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    environment: crates-io
     permissions:
+      actions: read
       contents: read
       id-token: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12.x
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
       - name: Download the programs
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: programs
           pattern: "*-*"
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
 
       - name: Build the npm packages
         run: node npm/build.mjs programs
@@ -87,7 +98,7 @@ jobs:
 
   crates:
     name: Publish to crates.io
-    needs: [version, ci]
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: crates-io
@@ -96,14 +107,14 @@ jobs:
       id-token: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Rust
         run: rustup toolchain install stable --profile minimal && rustup default stable
 
       - name: Get a short-lived token from crates.io
         id: auth
-        uses: rust-lang/crates-io-auth-action@v1
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
 
       - name: Publish
         run: cargo publish --locked
@@ -112,23 +123,27 @@ jobs:
 
   github:
     name: Create the GitHub release
-    needs: [version, ci]
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: crates-io
     permissions:
+      actions: read
       contents: write
     env:
       VERSION: ${{ needs.version.outputs.version }}
       TAG: ${{ needs.version.outputs.tag }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download the packed release
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release
           path: release
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
 
       - name: Create the tag and the release
         run: |
