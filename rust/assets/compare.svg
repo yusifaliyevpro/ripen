@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="512" viewBox="0 0 760 512" role="img" aria-label="ripen in TypeScript and in Rust. First screen: TypeScript 250 ms, Rust 62 ms. List of outdated packages: TypeScript 406 ms, Rust 173 ms. Key press to updated screen: TypeScript 16 ms, Rust 2 ms. Peak memory: TypeScript 113 MB, Rust 14 MB">
+<rect x=".5" y=".5" width="759" height="511" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="28" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="start">ripen in TypeScript and in Rust</text>
+<text x="28" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">Checking ripen's own project in a real terminal, with live data from npm</text>
+<text x="28" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">First screen</text>
+<text x="732" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e0521f" text-anchor="end">4× faster</text>
+<text x="28" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">TypeScript</text>
+<path fill="#8b8f97" d="M158 121.5h492a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-492z"/>
+<text x="663" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">250 ms</text>
+<text x="28" y="162" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">Rust</text>
+<path fill="#e0521f" d="M158 149.5h119.6a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-119.6z"/>
+<text x="290.6" y="162" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">62 ms</text>
+<text x="28" y="203" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">List of outdated packages</text>
+<text x="732" y="203" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e0521f" text-anchor="end">2.3× faster</text>
+<text x="28" y="231" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">TypeScript</text>
+<path fill="#8b8f97" d="M158 218.5h492a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-492z"/>
+<text x="663" y="231" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">406 ms</text>
+<text x="28" y="259" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">Rust</text>
+<path fill="#e0521f" d="M158 246.5h207.26a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-207.26z"/>
+<text x="378.26" y="259" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">173 ms</text>
+<text x="28" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">Key press to updated screen</text>
+<text x="732" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e0521f" text-anchor="end">9× faster</text>
+<text x="28" y="328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">TypeScript</text>
+<path fill="#8b8f97" d="M158 315.5h492a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-492z"/>
+<text x="663" y="328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">16 ms</text>
+<text x="28" y="356" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">Rust</text>
+<path fill="#e0521f" d="M158 343.5h53.82a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-53.82z"/>
+<text x="224.82" y="356" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">2 ms</text>
+<text x="28" y="397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">Peak memory</text>
+<text x="732" y="397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e0521f" text-anchor="end">8× less</text>
+<text x="28" y="425" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">TypeScript</text>
+<path fill="#8b8f97" d="M158 412.5h492a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-492z"/>
+<text x="663" y="425" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">113 MB</text>
+<text x="28" y="453" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="start">Rust</text>
+<path fill="#e0521f" d="M158 440.5h56.96a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-56.96z"/>
+<text x="227.96" y="453" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">14 MB</text>
+<text x="28" y="490" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#57606a" text-anchor="start">Medians on Windows 11, i7-12700H, Node.js 26. Shorter is better.</text>
+</svg>

@@ -103,6 +103,51 @@ export const panels = (theme, { panels: all, caption, accent, glow, width = 840 
   return svg(width, height, label, parts.join("\n"));
 };
 
+/**
+ * All results below each other, with a heading for each. This is what the readmes show, always in light colors.
+ * `groups: [{ title, note, bars: [{ name, value, label, isOurs }] }]`
+ */
+export const list = ({ title, subtitle, caption, accent, groups, width = 760, names = 130 }) => {
+  const [ink, soft, gray] = ["#1f2328", "#57606a", "#8b8f97"];
+  const [pad, row, bar] = [28, 28, 15];
+  const start = pad + names;
+  const room = width - pad - start - 78;
+  const parts = [];
+  let y = pad + 14;
+  parts.push(text(pad, y, title, { size: 18, weight: 700, fill: ink }));
+  parts.push(text(pad, (y += 22), subtitle, { size: 14, fill: soft }));
+  y += 10;
+  for (const { title: heading, note, bars } of groups) {
+    y += 32;
+    parts.push(text(pad, y, heading, { size: 15, weight: 700, fill: ink }));
+    parts.push(text(width - pad, y, note, { size: 15, weight: 700, fill: accent, anchor: "end" }));
+    y += 9;
+    const most = Math.max(...bars.map(({ value }) => value));
+    for (const { name, value, label, isOurs } of bars) {
+      const length = Math.max((value / most) * room, 6);
+      const middle = y + row / 2;
+      // Not bold, or the names look like headings.
+      parts.push(text(pad, middle + 5, name, { size: 14, fill: soft }));
+      parts.push(
+        `<path fill="${isOurs ? accent : gray}" d="M${start} ${middle - bar / 2}h${round(length - 4)}a4 4 0 0 1 4 4v${bar - 8}a4 4 0 0 1 -4 4h-${round(length - 4)}z"/>`,
+      );
+      parts.push(
+        text(start + length + 9, middle + 5, label, {
+          size: 14,
+          weight: isOurs ? 600 : 400,
+          fill: isOurs ? ink : soft,
+        }),
+      );
+      y += row;
+    }
+  }
+  parts.push(text(pad, (y += 28), caption, { size: 13, fill: soft }));
+  const height = Math.round(y + pad - 6);
+  const label = `${title}. ${groups.map((group) => `${group.title}: ${group.bars.map((one) => `${one.name} ${one.label}`).join(", ")}`).join(". ")}`;
+  const background = `<rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="12" fill="#ffffff" stroke="#d0d7de"/>`;
+  return svg(width, height, label, [background, ...parts].join("\n"));
+};
+
 /** One small square for each test. Those after `done` are gray. */
 export const testChart = (theme, { result, word, caption, total, done, colors, width = 840 }) => {
   const [pad, rows, top] = [32, 14, 88];

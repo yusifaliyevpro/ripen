@@ -106,10 +106,7 @@ ripen also exists as a native program, in [`rust/`](https://github.com/yusifaliy
 app: same screens, keys, options and settings, and the same tests. It starts at once and doesn't need Node.js.
 
 <p>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/rust/assets/compare-dark.svg">
-  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/rust/assets/compare-light.svg" alt="ripen in Rust starts several times faster and needs an eighth of the memory">
-</picture>
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/rust/assets/compare.svg" alt="ripen in Rust starts several times faster and needs an eighth of the memory">
 </p>
 
 ```bash
