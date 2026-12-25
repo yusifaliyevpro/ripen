@@ -43,40 +43,6 @@ ${colors.map((color, index) => `<radialGradient id="g${index}" cx="${colors.leng
 ${colors.map((_color, index) => `<rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="14" fill="url(#g${index})"/>`).join("\n")}`;
 
 /**
- * One panel for each thing that is measured, side by side. The result is a big number, and each bar has its name and
- * value above it. `panels: [{ title, result, word, bars: [{ name, value, label, isOurs }] }]`
- */
-export const panels = (theme, { panels: all, caption, accent, glow, width = 840 }) => {
-  const [pad, gap, top] = [32, 56, 44];
-  const room = (width - pad * 2 - gap * (all.length - 1)) / all.length;
-  const row = 48;
-  const start = top + 86;
-  const most = Math.max(...all.map(({ bars }) => bars.length));
-  const bottom = start + most * row;
-  const height = Math.round(bottom + 44);
-  const parts = [card(theme, width, height, glow)];
-  for (const [index, { title, result, word, bars }] of all.entries()) {
-    const left = pad + index * (room + gap);
-    if (index > 0) parts.push(`<path d="M${round(left - gap / 2)} ${top - 14}V${bottom - 8}" stroke="${theme.line}" stroke-width="1.5"/>`);
-    parts.push(text(left, top, title, { size: 17, weight: 600, fill: theme.text }));
-    parts.push(
-      `<text x="${round(left)}" y="${top + 46}" font-family="${FONT}" font-weight="800" font-size="42" letter-spacing="-1" fill="${accent}">${escape(result)}<tspan font-size="18" font-weight="600" letter-spacing="0" dx="8">${escape(word)}</tspan></text>`,
-    );
-    const longest = Math.max(...bars.map(({ value }) => value));
-    for (const [line, { name, value, label, isOurs }] of bars.entries()) {
-      const y = start + line * row;
-      const style = { size: 15.5, weight: isOurs ? 700 : 500, fill: isOurs ? theme.text : theme.soft };
-      parts.push(text(left, y, name, style), text(left + room, y, label, { ...style, anchor: "end" }));
-      const bar = (length, fill) => `<rect x="${round(left)}" y="${y + 9}" width="${round(length)}" height="12" rx="6" fill="${fill}"/>`;
-      parts.push(bar(room, theme.track), bar(Math.max((value / longest) * room, 12), isOurs ? accent : theme.bar));
-    }
-  }
-  parts.push(text(pad, bottom + 20, caption, { size: 13, fill: theme.soft }));
-  const label = all.map(({ title, result, word, bars }) => `${title}: ${result} ${word} (${bars.map((b) => `${b.name} ${b.label}`).join(", ")})`).join(". ");
-  return svg(width, height, label, parts.join("\n"));
-};
-
-/**
  * All results below each other, with a heading for each. This is what the readmes show, always in dark colors.
  * `groups: [{ title, note, bars: [{ name, value, label, isOurs }] }]`
  */
@@ -106,7 +72,8 @@ export const list = ({ title, subtitle, caption, accent, groups, width = 760, na
       y += row;
     }
   }
-  parts.push(text(pad, (y += 28), caption, { size: 13, fill: soft }));
+  y += 8;
+  for (const line of [caption].flat()) parts.push(text(pad, (y += 20), line, { size: 13, fill: soft }));
   const height = Math.round(y + pad - 6);
   const label = `${title}. ${groups.map((group) => `${group.title}: ${group.bars.map((one) => `${one.name} ${one.label}`).join(", ")}`).join(". ")}`;
   const background = `<rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="12" fill="#0d1117" stroke="#30363d"/>`;

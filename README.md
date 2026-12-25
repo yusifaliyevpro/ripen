@@ -55,7 +55,7 @@ Version 2 is the same ripen, rewritten in Rust: same screens, keys, options and 
 needs an eighth of the memory. From npm, where it starts through Node.js, it is still about twice as fast as before.
 
 <p>
-  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/assets/compare.svg" alt="ripen 2.1.4 opens in 63 ms instead of 234 ms, and needs 14 MB of memory instead of 114 MB">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/assets/compare.svg" alt="ripen 2.1.4 opens in 63 ms instead of 234 ms, reacts to a key in 1.8 ms instead of 8.3 ms, and needs 14 MB of memory instead of 114 MB">
 </p>
 
 ## Features

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="415" viewBox="0 0 760 415" role="img" aria-label="ripen v2.1.4 and v1.6.0. First screen: v1.6.0 234 ms, v2.1.4* 63 ms. List of outdated packages: v1.6.0 536 ms, v2.1.4* 248 ms. Peak memory: v1.6.0 114 MB, v2.1.4* 14 MB">
-<rect x=".5" y=".5" width="759" height="414" rx="12" fill="#0d1117" stroke="#30363d"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="532" viewBox="0 0 760 532" role="img" aria-label="ripen v2.1.4 and v1.6.0. First screen: v1.6.0 234 ms, v2.1.4* 63 ms. List of outdated packages: v1.6.0 536 ms, v2.1.4* 248 ms. Key press until the screen changes: v1.6.0 8.3 ms, v2.1.4* 1.8 ms. Peak memory: v1.6.0 114 MB, v2.1.4* 14 MB">
+<rect x=".5" y=".5" width="759" height="531" rx="12" fill="#0d1117" stroke="#30363d"/>
 <text x="28" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">ripen v2.1.4 and v1.6.0</text>
 <text x="28" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">Checking a project in a real terminal, with live data from npm</text>
 <text x="28" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">First screen</text>
@@ -18,13 +18,22 @@
 <text x="28" y="259" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">v2.1.4*</text>
 <path fill="#f97316" d="M128 246.5h239.24a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-239.24z"/>
 <text x="380.24" y="259" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="start">248 ms</text>
-<text x="28" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">Peak memory</text>
-<text x="732" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f97316" text-anchor="end">8× less</text>
+<text x="28" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">Key press until the screen changes</text>
+<text x="732" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f97316" text-anchor="end">4.6× faster</text>
 <text x="28" y="328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">v1.6.0</text>
 <path fill="#6e7681" d="M128 315.5h522a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-522z"/>
-<text x="663" y="328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">114 MB</text>
+<text x="663" y="328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">8.3 ms</text>
 <text x="28" y="356" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">v2.1.4*</text>
-<path fill="#f97316" d="M128 343.5h59.05a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-59.05z"/>
-<text x="200.05" y="356" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="start">14 MB</text>
-<text x="28" y="393" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#a9b3be" text-anchor="start">* Installed with Cargo or a script. pnpm adds about 20 ms. Windows 11, i7-12700H, Node.js 26. Shorter is better.</text>
+<path fill="#f97316" d="M128 343.5h110.07a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-110.07z"/>
+<text x="251.07" y="356" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="start">1.8 ms</text>
+<text x="28" y="397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">Peak memory</text>
+<text x="732" y="397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f97316" text-anchor="end">8× less</text>
+<text x="28" y="425" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">v1.6.0</text>
+<path fill="#6e7681" d="M128 412.5h522a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-522z"/>
+<text x="663" y="425" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">114 MB</text>
+<text x="28" y="453" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#a9b3be" text-anchor="start">v2.1.4*</text>
+<path fill="#f97316" d="M128 440.5h59.05a4 4 0 0 1 4 4v7a4 4 0 0 1 -4 4h-59.05z"/>
+<text x="200.05" y="453" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="start">14 MB</text>
+<text x="28" y="490" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#a9b3be" text-anchor="start">* Installed with Cargo or a script. Installing from npm adds about 60 ms and 55 MB, because Node.js starts it.</text>
+<text x="28" y="510" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#a9b3be" text-anchor="start">Windows 11, i7-12700H, Node.js 26. Shorter is better.</text>
 </svg>
