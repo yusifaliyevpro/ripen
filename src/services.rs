@@ -48,7 +48,8 @@ pub trait Services {
     fn save_cached_latest_version(&self, version: &str);
 
     fn open_in_browser(&self, url: &str);
-    fn copy_to_clipboard(&self, text: &str);
+    /// Returns whether that worked.
+    fn copy_to_clipboard(&self, text: &str) -> bool;
 }
 
 pub static SERVICES: Context<Shared<dyn Services>> = create_context(|| Shared::from(Rc::new(Live::default()) as Rc<_>));
@@ -151,7 +152,7 @@ impl Services for Live {
         utils::open_in_browser(url);
     }
 
-    fn copy_to_clipboard(&self, text: &str) {
-        utils::copy_to_clipboard(text);
+    fn copy_to_clipboard(&self, text: &str) -> bool {
+        utils::copy_to_clipboard(text)
     }
 }

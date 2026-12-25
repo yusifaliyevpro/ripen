@@ -14,11 +14,30 @@ fn Hint(keys: String, action: String) -> Element {
     jsx! { <Text color="gray"><Text color="white">{keys}</Text> " " {action}</Text> }
 }
 
+/// What the panel shows.
+#[derive(Default)]
+struct Notes {
+    changelog: ChangelogResult,
+    /// The repository's page on GitHub.
+    repo_url: String,
+}
+
+/// The lines of an entry. There can be thousands of them, and scrolling doesn't change any.
+#[component(memo)]
+fn EntryBody(notes: Shared<Notes>, active: usize) -> Element {
+    let body = notes.changelog.entries.get(active).map_or("", |entry| entry.body.as_str());
+    jsx! {
+        for (index, line) in body.split('\n').enumerate() {
+            <MarkdownLine key={index} line={line} repoUrl={&notes.repo_url} />
+        }
+    }
+}
+
 #[component]
 pub fn ChangelogPanel(package: OutdatedPackage, on_close: Callback) -> Element {
     let services = use_context(&SERVICES);
-    // The release notes and the repository's page. Nothing while they are loading.
-    let (loaded, set_loaded) = use_state(|| None::<(ChangelogResult, String)>);
+    // Nothing while they are loading.
+    let (notes, set_notes) = use_state(|| None::<Shared<Notes>>);
     let (is_trying_file, set_trying_file) = use_state(|| false);
     let (is_opened, set_opened) = use_state(|| false);
     let (active, set_active) = use_state(|| 0);
@@ -37,23 +56,24 @@ pub fn ChangelogPanel(package: OutdatedPackage, on_close: Callback) -> Element {
             let changelog = source.changelog(&name, &from, &latest, Box::new(move || set_trying_file.set(true)));
             let repo_url = source.repo_url(&name);
             spawn(async move {
-                let loaded = (changelog.await, repo_url.await);
+                let notes = Notes { changelog: changelog.await, repo_url: repo_url.await };
                 // Start with the newest version for the history, and with the oldest for an update.
-                let last = loaded.0.entries.len().saturating_sub(1);
+                let last = notes.changelog.entries.len().saturating_sub(1);
                 set_active.set(if is_up_to_date { last } else { 0 });
-                set_loaded.set(Some(loaded));
+                set_notes.set(Some(Shared::new(notes)));
             });
         },
         package.name.clone(),
     );
 
-    let is_loading = loaded.is_none();
-    let (ChangelogResult { entries, is_rate_limited, file }, repo_url) = loaded.unwrap_or_default();
-    let entry = entries.get(active).cloned();
+    let is_loading = notes.is_none();
+    let notes = notes.unwrap_or_default();
+    let Notes { changelog: ChangelogResult { entries, is_rate_limited, file }, repo_url } = &*notes;
+    let entry = entries.get(active);
     let count = entries.len();
     let has_whole_file = file.as_ref().is_some_and(|file| !file.is_structured);
     // A changelog file takes the place of the releases, which are empty then.
-    let releases_url = match &file {
+    let releases_url = match file {
         Some(file) => file.url.clone(),
         None if repo_url.is_empty() => String::new(),
         None => format!("{repo_url}/releases"),
@@ -66,7 +86,7 @@ pub fn ChangelogPanel(package: OutdatedPackage, on_close: Callback) -> Element {
     let max_scroll = (metrics.height - body_height).max(0);
     let scroll = requested_scroll.min(max_scroll);
 
-    let (entry_url, all_url) = (entry.as_ref().map(|entry| entry.url.clone()), releases_url.clone());
+    let (entry_url, all_url) = (entry.map(|entry| entry.url.clone()), releases_url.clone());
     use_input(move |input, key| {
         if key.escape || input == "q" || input == "c" {
             return on_close.call();
@@ -132,7 +152,7 @@ pub fn ChangelogPanel(package: OutdatedPackage, on_close: Callback) -> Element {
                         <Text color="gray">
                             "  "
                             if count > 1 { {arrow("←", active > 0)} " " }
-                            <Text color="cyanBright" bold>{entry.as_ref().map(|entry| &entry.version)}</Text>
+                            <Text color="cyanBright" bold>{entry.map(|entry| &entry.version)}</Text>
                             " "
                             if count > 1 {
                                 <Text>"(" {active + 1} "/" {count} ")"</Text>
@@ -140,7 +160,7 @@ pub fn ChangelogPanel(package: OutdatedPackage, on_close: Callback) -> Element {
                                 {arrow("→", active < count - 1)}
                                 " "
                             }
-                            if let Some(file) = &file { <Text>"from " {&file.name}</Text> }
+                            if let Some(file) = file { <Text>"from " {&file.name}</Text> }
                         </Text>
                     }
                 </Box>
@@ -155,7 +175,7 @@ pub fn ChangelogPanel(package: OutdatedPackage, on_close: Callback) -> Element {
                             " fetching release notes…"
                         }}
                     </Text>
-                } else if is_rate_limited {
+                } else if *is_rate_limited {
                     <Box flexDirection="column">
                         <Text color="yellow">" GitHub rate limit reached (60 requests/hour for unauthenticated use)."</Text>
                         <Text color="gray">" Install the GitHub CLI and log in to raise the limit to 5,000/hour:"</Text>
@@ -166,12 +186,10 @@ pub fn ChangelogPanel(package: OutdatedPackage, on_close: Callback) -> Element {
                             </Text>
                         }
                     </Box>
-                } else if let Some(entry) = &entry {
+                } else if entry.is_some() {
                     // Without flexShrink={0} the notes would be squeezed instead of being scrolled.
                     <Box ref={content} flexDirection="column" flexShrink={0}>
-                        for (index, line) in entry.body.split('\n').enumerate() {
-                            <MarkdownLine key={index} line={line} repoUrl={&repo_url} />
-                        }
+                        <EntryBody notes={notes} active={active} />
                     </Box>
                 } else {
                     <Box flexDirection="column">
@@ -195,10 +213,10 @@ pub fn ChangelogPanel(package: OutdatedPackage, on_close: Callback) -> Element {
                         <Hint keys="←→" action={if file.is_some() { "versions" } else { "releases" }} />
                     }
                     <Hint keys="PgUp/Dn" action="fast" />
-                    if entry.as_ref().is_some_and(|entry| !entry.url.is_empty()) {
+                    if entry.is_some_and(|entry| !entry.url.is_empty()) {
                         <Hint
                             keys="o"
-                            action={match &file {
+                            action={match file {
                                 None => "open release",
                                 Some(_) if has_whole_file => "open file",
                                 Some(_) => "open section",

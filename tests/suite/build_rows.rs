@@ -122,6 +122,16 @@ fn sorts_names_like_javascript() {
 }
 
 #[test]
+fn sorts_punctuation_before_digits_before_letters() {
+    let order = "_-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0129abyzé日";
+    let mut characters: Vec<String> = order.chars().rev().map(String::from).collect();
+    characters.sort_by(|a, b| compare_names(a, b));
+    assert_eq!(characters.concat(), order);
+    assert!(compare_names("a", "B").is_lt() && compare_names("B", "c").is_lt());
+    assert!(compare_names("react", "React").is_lt(), "only the case is different");
+}
+
+#[test]
 fn hides_package_rows_whose_scope_is_collapsed() {
     let packages = [package("@heroui/react"), package("@heroui/theme"), package("axios")];
     let scopes = ["@heroui".to_owned()];

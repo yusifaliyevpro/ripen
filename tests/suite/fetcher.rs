@@ -143,6 +143,23 @@ fn compares_a_prerelease_with_the_tag_of_its_channel() {
 }
 
 #[test]
+fn a_package_can_be_there_twice_with_different_channels() {
+    let next = json!({
+        "dist-tags": { "latest": "15.0.5", "canary": "15.1.0-canary.3" },
+        "versions": { "15.0.5": {}, "15.1.0-canary.3": {} },
+        "time": { "15.0.5": "2024-12-01T00:00:00.000Z", "15.1.0-canary.3": "2025-01-01T00:00:00.000Z" },
+    });
+    let registry = FakeRegistry::new(&[("next", next)]);
+    let project = project(json!({
+        "dependencies": { "next": "15.0.0" },
+        "devDependencies": { "next": "15.0.0-canary.1" },
+    }));
+    let packages = outdated(&registry, &project, false).unwrap();
+    let latest: Vec<&str> = packages.iter().map(|package| package.latest.as_str()).collect();
+    assert_eq!(latest, ["15.0.5", "15.1.0-canary.3"]);
+}
+
+#[test]
 fn tries_a_broken_request_three_times() {
     let project = with_dependencies(json!({ "react": "^18.0.0" }));
     let calls = AtomicUsize::new(0);
@@ -298,6 +315,9 @@ fn extracts_the_first_json_object() {
     assert_eq!(extract_json("WARN foo\n{\"pkg\":{\"latest\":\"2\"}}"), Some("{\"pkg\":{\"latest\":\"2\"}}"));
     assert_eq!(extract_json("noise {\"a\":{\"b\":2}} trailing"), Some("{\"a\":{\"b\":2}}"));
     assert_eq!(extract_json("no json here"), None);
+    let with_brace = r#"{"pkg":{"latest":"2","location":"/home/a}b/\"node_modules"}}"#;
+    assert_eq!(extract_json(&format!("{with_brace}\nnotice")), Some(with_brace));
+    assert_eq!(extract_json("WARN {not json}\n{\"a\":1}"), Some("{\"a\":1}"));
 }
 
 #[test]

@@ -1,6 +1,5 @@
 //! Finds out which packages have a newer version.
 
-use std::collections::HashMap;
 use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::Path;
@@ -8,12 +7,12 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::Receiver;
 use std::thread;
-use std::time::Duration;
 
+use serde::de::IgnoredAny;
 use serde_json::Value;
 
 use crate::answers::{Answer, Answers};
-use crate::http::{Http, Request, Response, encode_name};
+use crate::http::{Http, Request, Response, SCAN_TIMEOUT, encode_name};
 use crate::packument::{Found, Shortcut, Target, find};
 use crate::run::Shell;
 use crate::schemas::{GlobalListOutput, NpmUpload, OutdatedInfo, OutdatedInfoRecord, YarnListLine, YarnOutdatedLine};
@@ -24,7 +23,6 @@ use crate::versions::{is_major_pinned, is_newer_version, major, parse_base_versi
 /// Connections at once. More of them only get in each other's way.
 const CONCURRENCY: usize = 8;
 const ATTEMPTS: usize = 3;
-const TIMEOUT: Duration = Duration::from_secs(15);
 
 /// The package managers that `ripen -g` can ask for global packages.
 pub const GLOBAL_MANAGERS: [PackageManager; 3] = [PackageManager::Npm, PackageManager::Pnpm, PackageManager::Yarn];
@@ -109,7 +107,7 @@ struct SingleVersion<'a> {
 impl Shortcut for SingleVersion<'_> {
     fn start(&mut self, version: &str) {
         let url = format!("{}/{}", self.url, encode_name(version));
-        self.response = Some(self.http.get_later(&url, TIMEOUT));
+        self.response = Some(self.http.get_later(&url, SCAN_TIMEOUT));
     }
 
     fn date(&mut self) -> Option<String> {
@@ -138,7 +136,7 @@ impl Fetcher<'_> {
 
     fn ask(&self, target: &Target, needs_date: NeedsDate<'_>) -> io::Result<Option<RegistryInfo>> {
         let url = format!("https://registry.npmjs.org/{}", encode_name(&target.name));
-        let request = Request { timeout: TIMEOUT, ..Request::new(&url) };
+        let request = Request { timeout: SCAN_TIMEOUT, ..Request::new(&url) };
         let known = self.answers.get(&target.key());
         let known = known.filter(|known| known.published_at.is_some() || !needs_date(&known.version));
         let header = known.as_ref().map(|known| ("if-none-match", known.etag.as_str()));
@@ -161,20 +159,21 @@ impl Fetcher<'_> {
         Ok(Some(RegistryInfo { version, published_at }))
     }
 
-    /// Look up several packages at once. `is_silent` leaves out the reports about it.
+    /// Look up several packages at once, and return what was found in the same order. `is_silent` leaves out
+    /// the reports about it.
     fn fetch_all(
         &self,
         targets: &[Target],
         needs_date: &(dyn Fn(usize, &str) -> bool + Sync),
         is_silent: bool,
-    ) -> HashMap<String, RegistryInfo> {
+    ) -> Vec<Option<RegistryInfo>> {
         let report = |progress| {
             if !is_silent {
                 (self.on_progress)(progress);
             }
         };
         let (next, checked) = (AtomicUsize::new(0), AtomicUsize::new(0));
-        let results = Mutex::new(HashMap::with_capacity(targets.len()));
+        let results = Mutex::new(vec![None; targets.len()]);
         report(Progress::Checked(0, targets.len()));
         thread::scope(|scope| {
             for _ in 0..CONCURRENCY.min(targets.len()) {
@@ -185,13 +184,7 @@ impl Fetcher<'_> {
                         report(Progress::Line(format!("Checking {}...", target.name)));
                         let info = self.fetch_registry_info(target, &|version| needs_date(index, version));
                         let mut results = results.lock().unwrap_or_else(|error| error.into_inner());
-                        if let Some(info) = info {
-                            let entry = results.entry(target.name.clone()).or_insert_with(|| info.clone());
-                            // A package can be there twice, and only one of them may need the date.
-                            if info.published_at.is_some() {
-                                *entry = info;
-                            }
-                        }
+                        results[index] = info;
                         // Still locked, so that the numbers arrive in order.
                         report(Progress::Checked(checked.fetch_add(1, Ordering::Relaxed) + 1, targets.len()));
                     }
@@ -217,12 +210,12 @@ impl Fetcher<'_> {
         let needs_date =
             |index: usize, latest: &str| show_all || is_newer_version(&dependencies[index].current, latest);
         let registry = self.fetch_all(&targets, &needs_date, false);
-        if registry.is_empty() {
+        if registry.iter().all(Option::is_none) {
             return Err("Could not reach the npm registry. Check your internet connection.".to_owned());
         }
 
-        let packages = dependencies.into_iter().filter_map(|dependency| {
-            let info = registry.get(&dependency.name)?.clone();
+        let packages = dependencies.into_iter().zip(registry).filter_map(|(dependency, info)| {
+            let info = info?;
             (show_all || is_newer_version(&dependency.current, &info.version)).then(|| OutdatedPackage {
                 kind: dependency.kind,
                 target_version: Some(info.version.clone()),
@@ -284,8 +277,8 @@ impl Fetcher<'_> {
         let installed = self.list_global(manager, cwd);
         let targets: Vec<Target> = installed.iter().map(|(name, current)| Target::new(name, current)).collect();
         let registry = self.fetch_all(&targets, &|_, _| true, false);
-        let packages = installed.into_iter().filter_map(|(name, current)| {
-            let info = registry.get(&name)?.clone();
+        let packages = installed.into_iter().zip(registry).filter_map(|((name, current), info)| {
+            let info = info?;
             Some(OutdatedPackage {
                 kind: DependencyType::Global,
                 target_version: Some(info.version.clone()),
@@ -337,8 +330,8 @@ impl Fetcher<'_> {
         let targets: Vec<Target> =
             packages.iter().map(|package| Target::new(&package.name, &package.current)).collect();
         let registry = self.fetch_all(&targets, &|_, _| true, true);
-        for package in packages {
-            package.latest_published_at = registry.get(&package.name).and_then(RegistryInfo::published_date);
+        for (package, info) in packages.iter_mut().zip(registry) {
+            package.latest_published_at = info.as_ref().and_then(RegistryInfo::published_date);
         }
     }
 }
@@ -350,13 +343,11 @@ fn is_warning(line: &str) -> bool {
 
 /// The first JSON object in text that may have other lines around it, such as pnpm's warnings.
 pub fn extract_json(text: &str) -> Option<&str> {
-    let text = &text[text.find('{')?..];
-    let mut depth = 0;
-    let end = text.bytes().position(|byte| {
-        depth += i32::from(byte == b'{') - i32::from(byte == b'}');
-        depth == 0
-    })?;
-    Some(&text[..=end])
+    text.match_indices('{').find_map(|(start, _)| {
+        let mut values = serde_json::Deserializer::from_str(&text[start..]).into_iter::<IgnoredAny>();
+        values.next()?.ok()?;
+        Some(&text[start..start + values.byte_offset()])
+    })
 }
 
 fn global_package(name: String, info: OutdatedInfo) -> OutdatedPackage {

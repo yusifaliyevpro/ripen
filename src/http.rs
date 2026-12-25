@@ -12,6 +12,9 @@ use ureq::{Agent, ResponseExt};
 
 /// Some packages have a history of more than 10 MB.
 const MAX_BODY: u64 = 1024 * 1024 * 1024;
+/// How long the requests of a scan may take. The agent uses the same TLS setup for all requests with this
+/// timeout, and sets it up again for each connection otherwise.
+pub const SCAN_TIMEOUT: Duration = Duration::from_secs(15);
 
 pub struct Request<'a> {
     pub url: &'a str,
@@ -76,6 +79,7 @@ static AGENT: LazyLock<Agent> = LazyLock::new(|| {
     let provider = if cfg!(any(windows, target_os = "macos")) { TlsProvider::NativeTls } else { TlsProvider::Rustls };
     let roots = if provider == TlsProvider::NativeTls { RootCerts::PlatformVerifier } else { RootCerts::WebPki };
     let config = Agent::config_builder()
+        .timeout_global(Some(SCAN_TIMEOUT))
         .http_status_as_error(false)
         .user_agent(concat!("ripen/", env!("CARGO_PKG_VERSION")))
         .max_idle_connections_per_host(8)
@@ -88,7 +92,10 @@ static AGENT: LazyLock<Agent> = LazyLock::new(|| {
 
 impl Http for Internet {
     fn get(&self, request: &Request<'_>) -> io::Result<Response> {
-        let mut builder = AGENT.get(request.url).config().timeout_global(Some(request.timeout)).build();
+        let mut builder = AGENT.get(request.url);
+        if request.timeout != SCAN_TIMEOUT {
+            builder = builder.config().timeout_global(Some(request.timeout)).build();
+        }
         for (name, value) in request.headers {
             builder = builder.header(*name, *value);
         }

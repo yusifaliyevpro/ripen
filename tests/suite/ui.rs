@@ -31,6 +31,7 @@ pub struct Fake {
     pub config: RipenConfig,
     pub opened: Calls<String>,
     pub copied: Calls<String>,
+    pub has_no_clipboard: bool,
     pub updated: Calls<String>,
 }
 
@@ -103,8 +104,9 @@ impl Services for Fake {
         self.opened.add(url.to_owned());
     }
 
-    fn copy_to_clipboard(&self, text: &str) {
+    fn copy_to_clipboard(&self, text: &str) -> bool {
         self.copied.add(text.to_owned());
+        !self.has_no_clipboard
     }
 }
 
@@ -208,6 +210,14 @@ fn copies_the_command_for_the_selected_packages() {
     assert_eq!(app.wait_for_result().unwrap(), Some(Outcome::Copied));
     assert_eq!(fake.copied.all(), ["npm add react@2.0.0"]);
     assert_eq!(fake.updated.all(), ["react"]);
+}
+
+#[test]
+fn hands_over_the_command_when_there_is_no_clipboard() {
+    let outdated = Some(Ok(vec![package("react")]));
+    let app = app(&Fake { outdated, has_no_clipboard: true, ..Fake::default() }.into());
+    press(&app, &[DOWN, " ", "\r"]);
+    assert_eq!(app.wait_for_result().unwrap(), Some(Outcome::NotCopied("npm add react@2.0.0".to_owned())));
 }
 
 #[test]
@@ -369,6 +379,18 @@ fn acts_on_the_focused_row() {
     let app = show(list(vec![package("react"), package("zod")], RipenConfig::default(), &calls, true));
     press(&app, &[" ", DOWN, " ", "v", DOWN, "c"]);
     assert_eq!(calls.all(), ["toggle [0, 1]", "toggle 0", "version 0", "changelog 1"]);
+}
+
+/// Rows are skipped unless their own package changed.
+#[test]
+fn updates_only_the_row_of_the_package_that_changed() {
+    let app =
+        app(&Fake { outdated: Some(Ok(vec![package("a"), package("b"), package("c")])), ..Fake::default() }.into());
+    let marks = || -> Vec<char> { text(&app).chars().filter(|mark| "◉○".contains(*mark)).collect() };
+    press(&app, &[DOWN, DOWN, " "]);
+    assert_eq!(marks(), ['○', '◉', '○']);
+    press(&app, &[DOWN, " ", UP, " "]);
+    assert_eq!(marks(), ['○', '○', '◉']);
 }
 
 #[test]

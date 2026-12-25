@@ -51,11 +51,11 @@ There are programs for Windows, macOS and Linux, on x64 and arm64. On other syst
 
 ## Now in Rust
 
-Version 2 is the same ripen, rewritten in Rust: same screens, keys, options and settings. It opens four times as fast, and needs
-an eighth of the memory. From npm, where it starts through Node.js, it is still twice as fast as before.
+Version 2 is the same ripen, rewritten in Rust: same screens, keys, options and settings. It opens almost four times as fast, and
+needs an eighth of the memory. From npm, where it starts through Node.js, it is still about twice as fast as before.
 
 <p>
-  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/assets/compare.svg" alt="ripen 2.1.1 opens in 62 ms instead of 250 ms, and needs 14 MB of memory instead of 111 MB">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ripen/main/assets/compare.svg" alt="ripen 2.1.4 opens in 63 ms instead of 234 ms, and needs 14 MB of memory instead of 114 MB">
 </p>
 
 ## Features

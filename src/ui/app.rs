@@ -4,19 +4,26 @@ use super::{ChangelogPanel, PackageList, SelfUpdatePrompt, Settings, TerminalOut
 use crate::build_commands::build_update_commands;
 use crate::fetcher::Progress;
 use crate::hooks::{use_packages, use_self_update, use_terminal_output};
-use crate::services::{SERVICES, Scan};
+use crate::services::{SERVICES, Scan, Services};
 use crate::types::{Installation, ProjectInfo, RipenConfig, Screen};
 
 const OUTPUT_LINES: usize = 3;
 
 /// Why the app ended, for the message that is printed afterwards.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Outcome {
     /// The commands are in the clipboard.
     Copied,
+    /// There is no clipboard, so somebody has to show the commands.
+    NotCopied(String),
     /// Everything is up to date.
     Empty,
     Cancelled,
+}
+
+/// Copy the commands, and say how that went.
+fn copy(services: &dyn Services, commands: String) -> Outcome {
+    if services.copy_to_clipboard(&commands) { Outcome::Copied } else { Outcome::NotCopied(commands) }
 }
 
 #[component]
@@ -95,8 +102,7 @@ pub fn App(project: ProjectInfo, global: bool, show_all: bool, version: String, 
     let updater = services.clone();
     let update_command = self_update.command(config.sfw_firewall);
     let update_self = move || {
-        updater.copy_to_clipboard(&update_command);
-        app.exit_with(Outcome::Copied);
+        app.exit_with(copy(&*updater, update_command.clone()));
     };
     let saver = services.clone();
     let change_config = move |config: RipenConfig| {
@@ -110,9 +116,8 @@ pub fn App(project: ProjectInfo, global: bool, show_all: bool, version: String, 
             return;
         }
         let commands = build_update_commands(project.manager, &selected, global, sfw_firewall);
-        services.copy_to_clipboard(&commands.join(" && "));
         services.increment_frequency(&selected.iter().map(|package| package.name.as_str()).collect::<Vec<_>>());
-        app.exit_with(Outcome::Copied);
+        app.exit_with(copy(&*services, commands.join(" && ")));
     };
     let show_list = move || set_screen.set(Screen::List);
 

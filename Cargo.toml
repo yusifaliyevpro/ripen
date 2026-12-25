@@ -1,7 +1,7 @@
 [package]
 name = "ripencli"
 description = "Interactive dependency updater for npm, pnpm, yarn, and bun"
-version = "2.1.3"
+version = "2.1.4"
 edition = "2024"
 rust-version = "1.89"
 license = "LGPL-2.1-or-later"
@@ -24,19 +24,20 @@ unsafe_code = "forbid"
 
 [dependencies]
 indexmap = { version = "2", features = ["serde"] }
-ink-tui-rs = "0.1.1"
+ink-tui-rs = "0.1.2"
 memchr = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 
-# The system's TLS keeps the program small. Linux doesn't have one that is always there.
+# The system's TLS and certificates keep the program small. Linux doesn't have any that are always there.
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]
-ureq = { version = "3", default-features = false, features = ["gzip", "native-tls"] }
+ureq = { version = "3", default-features = false, features = ["gzip", "native-tls-no-default"] }
 
+# `ring` would be a megabyte smaller than the default `aws-lc-rs`, but has no post-quantum key exchange.
 [target.'cfg(not(any(windows, target_os = "macos")))'.dependencies]
 ureq = { version = "3", default-features = false, features = ["gzip", "rustls"] }
 
-# As small as possible, except for what runs on every key press and for every downloaded byte.
+# As small as possible, except for the layout of the screen and what runs for every downloaded byte.
 [profile.release]
 opt-level = "z"
 lto = "fat"
@@ -45,11 +46,8 @@ strip = "symbols"
 # Saves a third of the size. `ink-tui-rs` still puts the terminal back in order after a panic.
 panic = "abort"
 
-[profile.release.package.ink-tui-rs]
-opt-level = "s"
-
 [profile.release.package.yoga-layout-rs]
-opt-level = "s"
+opt-level = 2
 
 [profile.release.package.miniz_oxide]
 opt-level = 3
