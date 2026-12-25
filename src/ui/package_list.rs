@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::ops::Deref;
 use std::time::SystemTime;
 
 use ink_tui::prelude::*;
@@ -11,6 +12,27 @@ use crate::utils::{format_age, is_from_today};
 use crate::versions::major;
 
 type SharedPackages = Shared<Vec<OutdatedPackage>>;
+
+/// One of the packages. Rows only change with their own package, and not with the others.
+#[derive(Clone)]
+struct InList {
+    packages: SharedPackages,
+    index: usize,
+}
+
+impl Deref for InList {
+    type Target = OutdatedPackage;
+
+    fn deref(&self) -> &OutdatedPackage {
+        &self.packages[self.index]
+    }
+}
+
+impl PartialEq for InList {
+    fn eq(&self, other: &Self) -> bool {
+        (self.index == other.index && self.packages == other.packages) || **self == **other
+    }
+}
 
 /// What is shown, apart from the scrolling. Only changes with the packages, settings and collapsed
 /// scopes, and not while moving through the list.
@@ -301,8 +323,7 @@ fn PackageGroup(
                         Row::Package { package, scope } => {
                             <PackageRow
                                 key={package}
-                                packages={packages}
-                                index={*package}
+                                package={InList { packages: packages.clone(), index: *package }}
                                 isFocused={is_focused}
                                 isIndented={scope.is_some()}
                                 showsManager={shows_manager}
@@ -319,17 +340,10 @@ fn PackageGroup(
     }
 }
 
-/// Moving through the list only changes two rows, so the others are skipped.
+/// Moving through the list only changes two rows, and selecting a package one. The others are skipped.
 #[component(memo)]
-fn PackageRow(
-    packages: SharedPackages,
-    index: usize,
-    is_focused: bool,
-    is_indented: bool,
-    shows_manager: bool,
-    now: SystemTime,
-) -> Element {
-    let package = &packages[index];
+fn PackageRow(package: InList, is_focused: bool, is_indented: bool, shows_manager: bool, now: SystemTime) -> Element {
+    let package: &OutdatedPackage = &package;
     let is_up_to_date = package.current == package.latest;
     let is_major = !is_up_to_date && major(&package.latest).unwrap_or(0) > major(&package.current).unwrap_or(0);
     let name_width = if is_indented { 24 } else { 26 };

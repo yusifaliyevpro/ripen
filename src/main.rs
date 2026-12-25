@@ -71,6 +71,12 @@ fn main() -> Result<ExitCode> {
     // Printed after the alternate screen is gone, so that it stays visible.
     match render_with(element, options).wait_for_result()? {
         Some(Outcome::Copied) => println!("  {}", colors::green("Copied to clipboard.")),
+        Some(Outcome::NotCopied(commands)) => {
+            println!("  {}\n\n{commands}\n", colors::yellow("Could not copy to the clipboard. This is the command:"));
+            if cfg!(target_os = "linux") {
+                println!("  {}", colors::dim("Install xclip, xsel or wl-clipboard to have it copied next time."));
+            }
+        }
         Some(Outcome::Empty) => {
             println!("  {}", colors::green(&format!("✓ All packages are up to date in {label}.")));
         }

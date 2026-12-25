@@ -29,14 +29,17 @@ The website is a project of its own in `docs/`, with pnpm: `pnpm install`, `pnpm
 Run `cargo fmt`, then Clippy and the tests. For changes in `npm/`, also run `node npm/test.mjs`. CI runs all of it on Linux,
 macOS and Windows.
 
-### Fixing bugs & regressions (test-first)
+### Test-driven development
 
-**Always write a failing test that reproduces the bug or regression _before_ fixing it.** For every reported issue:
+**Bugs and regressions: always write a failing test _before_ fixing them.** For every reported issue:
 
 1. Add a test in `tests/suite` that captures the broken behavior, and run it to confirm that it **fails** for the right
    reason.
 2. Apply the fix, and run the test to confirm that it now **passes**.
 3. Run all checks, so that everything else stays green.
+
+**Features and optimizations:** first implement them, then write tests for them in the same pull request. For an
+optimization, measure before and after, and make sure that a test fails when its shortcut is wrong.
 
 ## Rules
 

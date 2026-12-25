@@ -23,20 +23,23 @@ pub fn open_in_browser(url: &str) {
     }
 }
 
-/// Copy text to the clipboard, if there is one.
-pub fn copy_to_clipboard(text: &str) {
+/// Copy text to the clipboard. Returns whether that worked, because Linux often has no program for it.
+pub fn copy_to_clipboard(text: &str) -> bool {
     let copy = |program: &str, arguments: &[&str]| -> io::Result<()> {
         let mut child = quiet(program).args(arguments).stdin(Stdio::piped()).spawn()?;
         child.stdin.take().map_or(Ok(()), |mut stdin| stdin.write_all(text.as_bytes()))?;
         if child.wait()?.success() { Ok(()) } else { Err(io::ErrorKind::Other.into()) }
     };
-    let _ = if cfg!(windows) {
+    let result = if cfg!(windows) {
         copy("clip", &[])
     } else if cfg!(target_os = "macos") {
         copy("pbcopy", &[])
     } else {
-        copy("xclip", &["-selection", "clipboard"]).or_else(|_| copy("xsel", &["--clipboard", "--input"]))
+        copy("xclip", &["-selection", "clipboard"])
+            .or_else(|_| copy("xsel", &["--clipboard", "--input"]))
+            .or_else(|_| copy("wl-copy", &[]))
     };
+    result.is_ok()
 }
 
 /// The time of an ISO date in UTC, such as `2025-01-31T12:00:00.000Z`.

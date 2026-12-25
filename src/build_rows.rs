@@ -44,10 +44,25 @@ pub fn sortable_name(name: &str) -> &str {
 /// The order of JavaScript's `localeCompare`: punctuation, digits, letters. Upper and lower case only
 /// matter between names that are otherwise equal.
 pub fn compare_names(a: &str, b: &str) -> Ordering {
-    const PUNCTUATION: &str = "_-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$";
-    let rank = |character: char| match PUNCTUATION.find(character) {
-        Some(position) => (0, position as u32),
-        None => (1, character.to_ascii_lowercase().into()),
+    const PUNCTUATION: &[u8] = b"_-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$";
+    /// Positions in the order, for ASCII characters.
+    const RANKS: [u8; 128] = {
+        let mut ranks = [0; 128];
+        let mut character = 0;
+        while character < 128 {
+            ranks[character] = PUNCTUATION.len() as u8 + (character as u8).to_ascii_lowercase();
+            character += 1;
+        }
+        let mut position = 0;
+        while position < PUNCTUATION.len() {
+            ranks[PUNCTUATION[position] as usize] = position as u8;
+            position += 1;
+        }
+        ranks
+    };
+    let rank = |character: char| match RANKS.get(character as usize) {
+        Some(rank) => u32::from(*rank),
+        None => PUNCTUATION.len() as u32 + u32::from(character),
     };
     a.chars().map(rank).cmp(b.chars().map(rank)).then_with(|| {
         let case = |name: &str| name.chars().map(|character| character.is_ascii_uppercase()).collect::<Vec<_>>();

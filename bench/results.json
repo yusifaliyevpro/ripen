@@ -1,43 +1,43 @@
 {
-  "version": "2.1.1",
+  "version": "2.1.4",
   "size (KB)": {
     "typescript": 932.8,
-    "rust": 1682,
-    "without Node.js": 1682
+    "rust": 1503.5,
+    "without Node.js": 1503.5
   },
   "size, gzip (KB)": {
     "typescript": 216.8,
-    "rust": 902.8,
-    "without Node.js": 902.8
+    "rust": 780.4,
+    "without Node.js": 780.4
   },
   "ripen --version (ms)": {
-    "typescript": 124.9,
-    "rust": 54.4,
-    "without Node.js": 8.3
+    "typescript": 145.5,
+    "rust": 61.3,
+    "without Node.js": 8.6
   },
   "first screen (ms)": {
-    "typescript": 249.5,
-    "rust": 123.1,
-    "without Node.js": 62.1
+    "typescript": 233.8,
+    "rust": 124.6,
+    "without Node.js": 62.8
   },
   "list with live data (ms)": {
-    "typescript": 528.5,
-    "rust": 279.6,
-    "without Node.js": 231.1
+    "typescript": 536.3,
+    "rust": 355.5,
+    "without Node.js": 248
   },
   "key to screen (ms)": {
-    "typescript": 9.4,
-    "rust": 2,
-    "without Node.js": 2
+    "typescript": 8.3,
+    "rust": 1.7,
+    "without Node.js": 1.8
   },
   "peak memory (MB)": {
-    "typescript": 111,
-    "rust": 55.8,
-    "without Node.js": 13.8
+    "typescript": 114.3,
+    "rust": 67.5,
+    "without Node.js": 13.7
   },
   "processor time (ms)": {
-    "typescript": 718.8,
-    "rust": 234.4,
-    "without Node.js": 156.3
+    "typescript": 656.3,
+    "rust": 187.5,
+    "without Node.js": 187.5
   }
 }

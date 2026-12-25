@@ -221,7 +221,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -354,9 +354,9 @@ dependencies = [
 
 [[package]]
 name = "ink-tui-rs"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ce5b67b87892335a1800de70e4e7c839d91514af7408a4e3a65521eb515ac11"
+checksum = "13861773a06521b7f454eafba244bc288f9d7e821e05ad2c9d8491a8efbe695d"
 dependencies = [
  "async-io",
  "crossterm_winapi",
@@ -371,9 +371,9 @@ dependencies = [
 
 [[package]]
 name = "ink-tui-rs-macros"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f17f58fb337e6d0a7a73144c585a6c732eff0c25cbfd23d6729054aedce76b6d"
+checksum = "326cc723f7c459a286eb748bb98cbccf70ec9c1a6644448f10987faa9ed4120e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -610,7 +610,7 @@ dependencies = [
 
 [[package]]
 name = "ripencli"
-version = "2.1.3"
+version = "2.1.4"
 dependencies = [
  "indexmap",
  "ink-tui-rs",
@@ -630,7 +630,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -808,7 +808,7 @@ dependencies = [
  "getrandom 0.4.4",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -860,7 +860,6 @@ dependencies = [
  "rustls-pki-types",
  "ureq-proto",
  "utf8-zero",
- "webpki-root-certs",
  "webpki-roots",
 ]
 
@@ -893,15 +892,6 @@ name = "wasi"
 version = "0.11.1+wasi-snapshot-preview1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
-
-[[package]]
-name = "webpki-root-certs"
-version = "1.0.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "293198dcebfb821155b5092ab94b5a82ff180eddd7241df3bd6e66a4ffd1a585"
-dependencies = [
- "rustls-pki-types",
-]
 
 [[package]]
 name = "webpki-roots"
@@ -1039,9 +1029,9 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 
 [[package]]
 name = "yoga-layout-rs"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6d40fe06cef4fa1c8f43286e85d692c3fd8d98c909934904d4edd25e381953aa"
+checksum = "f437635b4e317ac7e07a56b583661db58d6970437821f9e89351862f22941983"
 
 [[package]]
 name = "zeroize"
